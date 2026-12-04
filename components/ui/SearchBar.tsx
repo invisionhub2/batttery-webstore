@@ -6,13 +6,13 @@ import React, { useState, useRef, useEffect } from 'react';
 // BRAND COLORS — change these to update theme
 // ============================================
 const colors = {
-  primary: '#25A85D',
+  primary: '#B91C1C',
   primaryHover: '#16A34A',
   secondary: '#1E293B',
   white: '#FFFFFF',
-  border: '#D8EAD8',
-  borderFocus: '#25A85D',
-  bgLight: '#F7FBF7',
+  border: '#E7DCDC',
+  borderFocus: '#B91C1C',
+  bgLight: '#FAF8F8',
   textMuted: '#9CA3AF',
 };
 

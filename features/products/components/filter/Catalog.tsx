@@ -31,7 +31,7 @@ export function Catalog({ categoryOptions, selected, onSelectCategory }: Catalog
         className={`relative shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
           isAll
             ? 'text-white'
-            : 'border border-[#D8EAD8] bg-white text-[#475569] hover:border-[#2ECC71] hover:text-[#111827]'
+            : 'border border-[#E7DCDC] bg-white text-[#475569] hover:border-[#DC2626] hover:text-[#111827]'
         }`}
       >
         {isAll && (
@@ -57,7 +57,7 @@ export function Catalog({ categoryOptions, selected, onSelectCategory }: Catalog
             className={`relative flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               isSelected || isMultiSelected
                 ? 'text-white'
-                : 'border border-[#D8EAD8] bg-white text-[#475569] hover:border-[#2ECC71] hover:text-[#111827]'
+                : 'border border-[#E7DCDC] bg-white text-[#475569] hover:border-[#DC2626] hover:text-[#111827]'
             }`}
           >
             {isSelected && (
@@ -68,13 +68,13 @@ export function Catalog({ categoryOptions, selected, onSelectCategory }: Catalog
               />
             )}
             {isMultiSelected && (
-              <span className="absolute inset-0 rounded-lg bg-[#25A85D]" />
+              <span className="absolute inset-0 rounded-lg bg-[#B91C1C]" />
             )}
             <span className="relative z-10">{cat.name}</span>
             {cat.count > 0 && (
               <span
                 className={`relative z-10 font-mono text-[11px] tabular-nums ${
-                  isSelected || isMultiSelected ? 'text-[#6BE89F]' : 'text-[#6B7280]'
+                  isSelected || isMultiSelected ? 'text-[#FCA5A5]' : 'text-[#6B7280]'
                 }`}
               >
                 {cat.count}

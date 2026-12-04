@@ -51,14 +51,14 @@ const BusinessInfo: React.FC = () => {
   ];
 
   return (
-    <div className="rounded-xl border border-[#D8EAD8] bg-white p-6">
+    <div className="rounded-xl border border-[#E7DCDC] bg-white p-6">
       <h2 className="text-base font-bold tracking-tight text-[#111827]">Contact Information</h2>
       <p className="mt-1 mb-5 text-xs text-[#6B7280]">
         Direct communication channels for {contact.businessName}.
       </p>
 
       {items.length > 0 ? (
-        <div className="divide-y divide-[#E7F0E7]">
+        <div className="divide-y divide-[#F1E8E8]">
           {items.map((item) => (
             <div key={item.label} className="py-3 first:pt-0 last:pb-0">
               <p className="text-xs text-[#6B7280]">{item.label}</p>
@@ -67,7 +67,7 @@ const BusinessInfo: React.FC = () => {
                   href={item.href}
                   target={item.href.startsWith('http') ? '_blank' : undefined}
                   rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="mt-0.5 block break-all text-sm font-semibold text-[#111827] transition-colors hover:text-[#25A85D]"
+                  className="mt-0.5 block break-all text-sm font-semibold text-[#111827] transition-colors hover:text-[#B91C1C]"
                 >
                   {item.value}
                 </a>

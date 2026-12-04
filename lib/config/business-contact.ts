@@ -170,18 +170,31 @@ export function normalizeSiteUrl(raw?: string | null): string {
   return 'http://localhost:3000';
 }
 
+const DEFAULT_BUSINESS_WHATSAPP = '2348086507936';
+const DEFAULT_BUSINESS_PHONE = '+2348086507936';
+
 /**
  * Server-side reader for centrally configured business contact details.
- * Unconfigured channels return null so the UI automatically hides them.
+ * Environment variables always take precedence; setting an env var to an empty
+ * or invalid string returns null so the UI automatically hides that channel.
  */
 export function getBusinessContactConfig(): BusinessContactConfig {
   const email = normalizeEmailAddress(process.env.BUSINESS_EMAIL);
-  const phone = normalizePhoneNumber(
-    process.env.BUSINESS_PHONE ?? process.env.NEXT_PUBLIC_BUSINESS_PHONE
-  );
-  const whatsapp = normalizeWhatsAppNumber(
-    process.env.BUSINESS_WHATSAPP ?? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
-  );
+  const rawPhone =
+    process.env.BUSINESS_PHONE !== undefined
+      ? process.env.BUSINESS_PHONE
+      : process.env.NEXT_PUBLIC_BUSINESS_PHONE !== undefined
+        ? process.env.NEXT_PUBLIC_BUSINESS_PHONE
+        : DEFAULT_BUSINESS_PHONE;
+  const rawWhatsApp =
+    process.env.BUSINESS_WHATSAPP !== undefined
+      ? process.env.BUSINESS_WHATSAPP
+      : process.env.NEXT_PUBLIC_WHATSAPP_NUMBER !== undefined
+        ? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+        : DEFAULT_BUSINESS_WHATSAPP;
+
+  const phone = normalizePhoneNumber(rawPhone);
+  const whatsapp = normalizeWhatsAppNumber(rawWhatsApp);
   const telegram = normalizeTelegramHandle(process.env.BUSINESS_TELEGRAM);
   const siteUrl = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 

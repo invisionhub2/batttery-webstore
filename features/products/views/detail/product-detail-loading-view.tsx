@@ -1,10 +1,10 @@
 export function ProductDetailLoadingView() {
   return (
-    <div className="min-h-screen bg-[#F7FBF7] pb-16">
+    <div className="min-h-screen bg-[#FAF8F8] pb-16">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         <div className="mb-5 h-3.5 w-64 rounded skeleton-shimmer" />
 
-        <div className="mb-8 rounded-2xl border border-[#D8EAD8] bg-white p-5 sm:p-8">
+        <div className="mb-8 rounded-2xl border border-[#E7DCDC] bg-white p-5 sm:p-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="space-y-3.5 lg:col-span-6">
               <div className="aspect-square w-full rounded-xl skeleton-shimmer" />
@@ -28,8 +28,8 @@ export function ProductDetailLoadingView() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#D8EAD8] bg-white p-5 sm:p-8 space-y-4">
-          <div className="flex gap-6 border-b border-[#E7F0E7] pb-3">
+        <div className="rounded-2xl border border-[#E7DCDC] bg-white p-5 sm:p-8 space-y-4">
+          <div className="flex gap-6 border-b border-[#F1E8E8] pb-3">
             <div className="h-4 w-40 rounded skeleton-shimmer" />
             <div className="h-4 w-24 rounded skeleton-shimmer" />
           </div>

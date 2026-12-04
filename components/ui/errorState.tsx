@@ -5,7 +5,7 @@ import Button from './Button';
 // BRAND COLORS — change these to update theme
 // ============================================
 const colors = {
-  primary: '#25A85D',
+  primary: '#B91C1C',
   secondary: '#1E293B',
   error: '#EF4444',
   errorBg: '#FEF2F2',

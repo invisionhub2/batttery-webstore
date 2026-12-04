@@ -67,7 +67,7 @@ export const TrustSection: React.FC<TrustSectionProps> = ({
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <SectionReveal className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end mb-14 lg:mb-16">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#25A85D]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
               How to Choose · Why Choose Us
             </p>
             <h2
@@ -80,7 +80,7 @@ export const TrustSection: React.FC<TrustSectionProps> = ({
 
           <Link
             href="/about"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#1E293B] transition-colors duration-150 hover:text-[#25A85D] whitespace-nowrap self-start sm:self-auto active:opacity-80"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#1E293B] transition-colors duration-150 hover:text-[#B91C1C] whitespace-nowrap self-start sm:self-auto active:opacity-80"
           >
             <span>Learn more about us</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
@@ -104,10 +104,10 @@ export const TrustSection: React.FC<TrustSectionProps> = ({
             >
               <div>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-sm font-semibold text-[#25A85D] tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-[#B91C1C] tabular-nums">
                     {step.index}
                   </span>
-                  <span aria-hidden="true" className="h-px w-8 bg-[#D8EAD8]" />
+                  <span aria-hidden="true" className="h-px w-8 bg-[#E7DCDC]" />
                 </div>
                 <h3 className="mt-3.5 text-xl font-semibold tracking-tight text-[#111827]">
                   {step.title}
@@ -122,7 +122,7 @@ export const TrustSection: React.FC<TrustSectionProps> = ({
                       <Link
                         key={cat.name}
                         href={`/products?category=${encodeURIComponent(cat.name)}`}
-                        className="font-medium text-[#1E293B] underline decoration-[#D8EAD8] underline-offset-4 transition-colors duration-150 hover:text-[#25A85D] hover:decoration-[#25A85D]"
+                        className="font-medium text-[#1E293B] underline decoration-[#E7DCDC] underline-offset-4 transition-colors duration-150 hover:text-[#B91C1C] hover:decoration-[#B91C1C]"
                       >
                         {cat.name}
                       </Link>
@@ -134,7 +134,7 @@ export const TrustSection: React.FC<TrustSectionProps> = ({
               <div className="mt-5">
                 <Link
                   href={step.href}
-                  className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#25A85D] transition-colors duration-150 hover:text-[#1B8247] active:opacity-80"
+                  className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#B91C1C] transition-colors duration-150 hover:text-[#991B1B] active:opacity-80"
                 >
                   <span>{step.actionLabel}</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />

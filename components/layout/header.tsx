@@ -188,7 +188,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex h-10 w-10 -ml-2 items-center justify-center rounded-lg text-[#1E293B] transition-colors hover:bg-[#F4FAF3] lg:hidden cursor-pointer"
+                className="inline-flex h-10 w-10 -ml-2 items-center justify-center rounded-lg text-[#1E293B] transition-colors hover:bg-[#F6F2F2] lg:hidden cursor-pointer"
                 aria-label="Open navigation menu"
                 aria-expanded={mobileOpen}
               >
@@ -229,7 +229,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                   <motion.span
                     layoutId="header-nav-indicator"
                     transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                    className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#2ECC71]"
+                    className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#DC2626]"
                   />
                 )}
               </Link>
@@ -253,14 +253,14 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                   <span>Shop Batteries</span>
                   <ChevronDown
                     className={`h-3.5 w-3.5 text-[#6B7280] transition-transform duration-200 ${
-                      categoriesOpen ? 'rotate-180 text-[#25A85D]' : ''
+                      categoriesOpen ? 'rotate-180 text-[#B91C1C]' : ''
                     }`}
                   />
                   {pathname?.startsWith('/products') && (
                     <motion.span
                       layoutId="header-nav-indicator"
                       transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#2ECC71]"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#DC2626]"
                     />
                   )}
                 </button>
@@ -282,7 +282,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                           <Link
                             href="/products"
                             onClick={() => setCategoriesOpen(false)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#25A85D] hover:text-[#1B8247] transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#B91C1C] hover:text-[#991B1B] transition-colors"
                           >
                             <span>View all products</span>
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -295,9 +295,9 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                               key={cat.name}
                               href={`/products?category=${encodeURIComponent(cat.name)}`}
                               onClick={() => setCategoriesOpen(false)}
-                              className="group flex items-center justify-between rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F7FBF7]"
+                              className="group flex items-center justify-between rounded-lg px-3 py-2.5 transition-colors hover:bg-[#FAF8F8]"
                             >
-                              <span className="text-sm font-medium text-[#111827] transition-colors group-hover:text-[#25A85D]">
+                              <span className="text-sm font-medium text-[#111827] transition-colors group-hover:text-[#B91C1C]">
                                 {cat.name}
                               </span>
                               {cat.count > 0 && (
@@ -334,7 +334,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                       <motion.span
                         layoutId="header-nav-indicator"
                         transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#2ECC71]"
+                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#DC2626]"
                       />
                     )}
                   </Link>
@@ -350,7 +350,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                   onClick={() => setSearchOpen((prev) => !prev)}
                   aria-label="Search products"
                   aria-expanded={searchOpen}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#1E293B] transition-colors hover:bg-[#F4FAF3] hover:text-[#25A85D] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#1E293B] transition-colors hover:bg-[#F6F2F2] hover:text-[#B91C1C] cursor-pointer"
                 >
                   {searchOpen ? <X className="h-[18px] w-[18px]" /> : <Search className="h-[18px] w-[18px]" />}
                 </button>
@@ -374,7 +374,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                             onChange={(e) => handleSearchChange(e.target.value)}
                             placeholder="Search by product, SKU, or brand..."
                             aria-label="Search catalogue"
-                            className="h-10 w-full rounded-lg bg-[#F7FBF7] pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#6B7280] ring-1 ring-[#D8EAD8] focus:bg-white focus:ring-[#2ECC71] focus:outline-none"
+                            className="h-10 w-full rounded-lg bg-[#FAF8F8] pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#6B7280] ring-1 ring-[#E7DCDC] focus:bg-white focus:ring-[#DC2626] focus:outline-none"
                           />
                         </div>
                         <button
@@ -399,7 +399,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                                     <Link
                                       href={`/products/${item.id}`}
                                       onClick={() => setSearchOpen(false)}
-                                      className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#F7FBF7]"
+                                      className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#FAF8F8]"
                                     >
                                       <div className="min-w-0">
                                         <p className="truncate text-xs font-medium text-[#111827]">
@@ -418,7 +418,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                                 <button
                                   type="button"
                                   onClick={handleSearchSubmit}
-                                  className="mt-2 w-full rounded-lg bg-[#F4FAF3] py-2 text-xs font-semibold text-[#25A85D] hover:bg-[#EAF8EF] transition-colors cursor-pointer"
+                                  className="mt-2 w-full rounded-lg bg-[#F6F2F2] py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
                                 >
                                   View all {totalMatches.toLocaleString()} results
                                 </button>
@@ -439,12 +439,12 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
               <CallButton
                 size="icon"
                 variant="outline"
-                className="border-transparent bg-transparent hover:border-[#D8EAD8] hover:bg-[#F4FAF3]"
+                className="border-transparent bg-transparent hover:border-[#E7DCDC] hover:bg-[#F6F2F2]"
               />
 
               <Link
                 href="/contact"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#2ECC71] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-[#0F172A] transition-all duration-150 hover:bg-[#25A85D] hover:text-white whitespace-nowrap active:scale-[0.975]"
+                className="inline-flex h-10 items-center justify-center rounded-lg text-white transition-all duration-150 hover:bg-[#B91C1C] hover:text-white whitespace-nowrap active:scale-[0.975]"
               >
                 Talk to Us
               </Link>
@@ -498,7 +498,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#F7FBF7] hover:text-[#111827] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#FAF8F8] hover:text-[#111827] cursor-pointer"
                   aria-label="Close navigation menu"
                 >
                   <X className="h-5 w-5" />
@@ -515,7 +515,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                     onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder="Search products or SKU..."
                     aria-label="Search products"
-                    className="h-12 w-full rounded-lg bg-[#F7FBF7] pl-10 pr-4 text-sm text-[#111827] placeholder:text-[#6B7280] ring-1 ring-[#D8EAD8] focus:bg-white focus:ring-[#2ECC71] focus:outline-none"
+                    className="h-12 w-full rounded-lg bg-[#FAF8F8] pl-10 pr-4 text-sm text-[#111827] placeholder:text-[#6B7280] ring-1 ring-[#E7DCDC] focus:bg-white focus:ring-[#DC2626] focus:outline-none"
                   />
                 </form>
               </div>
@@ -534,7 +534,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                       key={item.label}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-lg px-2 py-3 text-lg font-semibold text-[#111827] transition-colors hover:bg-[#F7FBF7] hover:text-[#25A85D]"
+                      className="rounded-lg px-2 py-3 text-lg font-semibold text-[#111827] transition-colors hover:bg-[#FAF8F8] hover:text-[#B91C1C]"
                     >
                       {item.label}
                     </Link>
@@ -551,7 +551,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                         key={cat.name}
                         href={`/products?category=${encodeURIComponent(cat.name)}`}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center justify-between rounded-lg px-2 py-2.5 text-sm font-medium text-[#334155] transition-colors hover:bg-[#F7FBF7] hover:text-[#25A85D]"
+                        className="flex items-center justify-between rounded-lg px-2 py-2.5 text-sm font-medium text-[#334155] transition-colors hover:bg-[#FAF8F8] hover:text-[#B91C1C]"
                       >
                         <span>{cat.name}</span>
                         {cat.count > 0 && (
@@ -565,7 +565,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                 </div>
               </nav>
 
-              <div className="bg-[#F7FBF7] p-6 space-y-2.5">
+              <div className="bg-[#FAF8F8] p-6 space-y-2.5">
                 {contact.whatsapp ? (
                   <WhatsAppButton
                     label="WhatsApp Us"
@@ -578,7 +578,7 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                   <Link
                     href="/contact"
                     onClick={() => setMobileOpen(false)}
-                    className="flex h-12 w-full items-center justify-center rounded-lg bg-[#2ECC71] text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#25A85D] hover:text-white"
+                    className="flex h-12 w-full items-center justify-center rounded-lg text-white transition-colors hover:bg-[#B91C1C] hover:text-white"
                   >
                     Talk to Us
                   </Link>

@@ -67,12 +67,12 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
     <section
       id="compare"
       aria-labelledby="featured-products-heading"
-      className="bg-[#F7FBF7] py-20 sm:py-28 scroll-mt-24"
+      className="bg-[#FAF8F8] py-20 sm:py-28 scroll-mt-24"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <SectionReveal className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end lg:mb-14">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#25A85D]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
               Featured Products
             </p>
             <h2
@@ -109,7 +109,7 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                     <motion.span
                       layoutId="featured-tab-underline"
                       transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#2ECC71]"
+                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#DC2626]"
                     />
                   )}
                 </button>
@@ -127,13 +127,13 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
             <div className="mt-6 flex flex-wrap justify-center gap-4">
               <Link
                 href="/contact"
-                className="inline-flex h-11 items-center rounded-lg bg-[#2ECC71] px-6 text-sm font-semibold text-[#0F172A] hover:bg-[#25A85D] hover:text-white transition-colors"
+                className="inline-flex h-11 items-center rounded-lg text-white hover:bg-[#B91C1C] hover:text-white transition-colors"
               >
                 Talk to Our Team
               </Link>
               <Link
                 href="/admin"
-                className="inline-flex h-11 items-center rounded-lg px-4 text-sm font-semibold text-[#1E293B] hover:text-[#25A85D] transition-colors"
+                className="inline-flex h-11 items-center rounded-lg px-4 text-sm font-semibold text-[#1E293B] hover:text-[#B91C1C] transition-colors"
               >
                 Check Admin Status
               </Link>
@@ -177,7 +177,7 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('all')}
-                className="mt-3 text-sm font-semibold text-[#25A85D] hover:underline cursor-pointer"
+                className="mt-3 text-sm font-semibold text-[#B91C1C] hover:underline cursor-pointer"
               >
                 Show all featured products
               </button>

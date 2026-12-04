@@ -646,10 +646,10 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-[#f7fbf7] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-[#d8ead8] bg-white p-8 shadow-sm">
+      <div className="min-h-screen bg-[#FAF8F8] flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-[#E7DCDC] bg-white p-8 shadow-sm">
           <div className="mb-6">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#25a85d]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#B91C1C]">
               JavaL Catalogue Admin
             </p>
             <h1 className="mt-1 text-2xl font-bold text-slate-900">
@@ -692,7 +692,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                         ? 'Create 6+ character passcode'
                         : 'Enter passcode'
                     }
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-16 text-sm text-slate-900 outline-none focus:border-[#2ecc71] focus:ring-2 focus:ring-[#2ecc71]/20"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-16 text-sm text-slate-900 outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
                   />
                   <button
                     type="button"
@@ -716,7 +716,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                     required
                     minLength={6}
                     placeholder="Re-enter passcode"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#2ecc71] focus:ring-2 focus:ring-[#2ecc71]/20"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#DC2626] focus:ring-2 focus:ring-[#DC2626]/20"
                   />
                 </div>
               )}
@@ -724,7 +724,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full rounded-xl bg-[#2ecc71] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#25a85d] disabled:opacity-60 cursor-pointer"
+                className="w-full rounded-xl bg-[#DC2626] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#B91C1C] disabled:opacity-60 cursor-pointer"
               >
                 {authLoading
                   ? 'Authenticating...'
@@ -736,7 +736,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
           )}
 
           <div className="mt-6 text-center">
-            <Link href="/" className="text-sm font-medium text-[#25a85d] hover:underline">
+            <Link href="/" className="text-sm font-medium text-[#B91C1C] hover:underline">
               Back to Product Catalogue
             </Link>
           </div>
@@ -754,11 +754,11 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
   );
 
   return (
-    <div className="min-h-screen bg-[#f7fbf7] text-slate-900">
-      <header className="border-b border-[#d8ead8] bg-white">
+    <div className="min-h-screen bg-[#FAF8F8] text-slate-900">
+      <header className="border-b border-[#E7DCDC] bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#25a85d]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#B91C1C]">
               JavaL Catalogue Operations
             </p>
             <h1 className="text-xl font-bold text-slate-900">Product, Excel &amp; Media Admin</h1>
@@ -768,7 +768,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               type="button"
               onClick={() => void handleExcelExport()}
               disabled={exportingExcel || !status?.database.connected}
-              className="rounded-xl border border-[#2ecc71] bg-[#f4faf3] px-3.5 py-2 text-xs font-semibold text-[#1d7a45] transition hover:bg-[#e7f7e9] disabled:opacity-50"
+              className="rounded-xl border border-[#DC2626] bg-[#F6F2F2] px-3.5 py-2 text-xs font-semibold text-[#1d7a45] transition hover:bg-[#e7f7e9] disabled:opacity-50"
             >
               {exportingExcel ? 'Exporting...' : 'Export (.xlsx)'}
             </button>
@@ -792,10 +792,10 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
         {status && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-[#d8ead8] bg-white p-4">
+            <div className="rounded-xl border border-[#E7DCDC] bg-white p-4">
               <p className="text-xs font-medium text-slate-500">PostgreSQL (Supabase)</p>
               <p
-                className={`mt-1 text-sm font-semibold ${status.database.connected ? 'text-[#25a85d]' : 'text-red-600'}`}
+                className={`mt-1 text-sm font-semibold ${status.database.connected ? 'text-[#B91C1C]' : 'text-red-600'}`}
               >
                 {status.database.connected
                   ? `Connected (${status.database.productCount ?? 0} products)`
@@ -806,10 +806,10 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               )}
             </div>
 
-            <div className="rounded-xl border border-[#d8ead8] bg-white p-4">
+            <div className="rounded-xl border border-[#E7DCDC] bg-white p-4">
               <p className="text-xs font-medium text-slate-500">Cloudinary Media</p>
               <p
-                className={`mt-1 text-sm font-semibold ${status.cloudinary.configured ? 'text-[#25a85d]' : 'text-amber-600'}`}
+                className={`mt-1 text-sm font-semibold ${status.cloudinary.configured ? 'text-[#B91C1C]' : 'text-amber-600'}`}
               >
                 {status.cloudinary.configured
                   ? `Configured (${status.cloudinary.cloudName})`
@@ -817,16 +817,16 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#d8ead8] bg-white p-4">
+            <div className="rounded-xl border border-[#E7DCDC] bg-white p-4">
               <p className="text-xs font-medium text-slate-500">SerpAPI Image Search</p>
               <p
-                className={`mt-1 text-sm font-semibold ${status.serpApi.configured ? 'text-[#25a85d]' : 'text-amber-600'}`}
+                className={`mt-1 text-sm font-semibold ${status.serpApi.configured ? 'text-[#B91C1C]' : 'text-amber-600'}`}
               >
                 {status.serpApi.configured ? 'Configured' : 'Not Configured'}
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#d8ead8] bg-white p-4">
+            <div className="rounded-xl border border-[#E7DCDC] bg-white p-4">
               <p className="text-xs font-medium text-slate-500">Active Enquiry Channels</p>
               <p className="mt-1 text-sm font-semibold text-slate-800">
                 {Object.entries(status.contactChannels)
@@ -849,7 +849,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2 border-b border-[#d8ead8] pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-[#E7DCDC] pb-3">
           {(
             [
               ['products', `Products (${totalProducts})`],
@@ -864,8 +864,8 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               onClick={() => setActiveTab(key)}
               className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
                 activeTab === key
-                  ? 'bg-[#2ecc71] text-white'
-                  : 'bg-white text-slate-700 border border-[#d8ead8] hover:bg-slate-50'
+                  ? 'bg-[#DC2626] text-white'
+                  : 'bg-white text-slate-700 border border-[#E7DCDC] hover:bg-slate-50'
               }`}
             >
               {label}
@@ -875,21 +875,21 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
 
         {activeTab === 'products' && (
           <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d8ead8] bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7DCDC] bg-white p-4">
               <div className="flex flex-wrap items-center gap-3 flex-1">
                 <input
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search SKU, name, brand, category..."
-                  className="w-full max-w-xs rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-[#2ecc71]"
+                  className="w-full max-w-xs rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-[#DC2626]"
                 />
                 <label className="flex items-center gap-2 text-sm text-slate-700">
                   <input
                     type="checkbox"
                     checked={missingImagesOnly}
                     onChange={(e) => setMissingImagesOnly(e.target.checked)}
-                    className="rounded border-slate-300 text-[#2ecc71]"
+                    className="rounded border-slate-300 text-[#DC2626]"
                   />
                   Missing images only
                 </label>
@@ -897,7 +897,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="rounded-xl bg-[#2ecc71] px-4 py-2 text-sm font-semibold text-white hover:bg-[#25a85d]"
+                className="rounded-xl bg-[#DC2626] px-4 py-2 text-sm font-semibold text-white hover:bg-[#B91C1C]"
               >
                 + Add Product
               </button>
@@ -906,7 +906,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
             {isFormOpen && (
               <form
                 onSubmit={handleSaveProduct}
-                className="rounded-2xl border border-[#d8ead8] bg-white p-6 space-y-4"
+                className="rounded-2xl border border-[#E7DCDC] bg-white p-6 space-y-4"
               >
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-bold text-slate-900">
@@ -1007,7 +1007,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                   <button
                     type="submit"
                     disabled={savingProduct}
-                    className="rounded-xl bg-[#2ecc71] px-5 py-2 text-sm font-semibold text-white hover:bg-[#25a85d] disabled:opacity-60"
+                    className="rounded-xl bg-[#DC2626] px-5 py-2 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
                   >
                     {savingProduct ? 'Saving...' : editingProductId ? 'Update Product' : 'Create'}
                   </button>
@@ -1015,9 +1015,9 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               </form>
             )}
 
-            <div className="overflow-x-auto rounded-2xl border border-[#d8ead8] bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-[#E7DCDC] bg-white">
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-[#f4faf3] text-xs font-semibold uppercase text-slate-600">
+                <thead className="bg-[#F6F2F2] text-xs font-semibold uppercase text-slate-600">
                   <tr>
                     <th className="px-4 py-3">Product</th>
                     <th className="px-4 py-3">SKU</th>
@@ -1098,14 +1098,14 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                                   setSelectedProductId(product.id);
                                   setActiveTab('images');
                                 }}
-                                className="text-xs font-semibold text-slate-600 hover:text-[#25a85d]"
+                                className="text-xs font-semibold text-slate-600 hover:text-[#B91C1C]"
                               >
                                 Media
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openEditForm(product)}
-                                className="text-xs font-semibold text-[#25a85d] hover:underline"
+                                className="text-xs font-semibold text-[#B91C1C] hover:underline"
                               >
                                 Edit
                               </button>
@@ -1137,7 +1137,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
             </div>
 
             {adminTotalPages > 1 && (
-              <div className="flex items-center justify-between rounded-2xl border border-[#d8ead8] bg-white px-4 py-3 text-xs text-slate-600">
+              <div className="flex items-center justify-between rounded-2xl border border-[#E7DCDC] bg-white px-4 py-3 text-xs text-slate-600">
                 <span>
                   Page {safeAdminPage} of {adminTotalPages} ({products.length} products)
                 </span>
@@ -1166,7 +1166,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
 
         {activeTab === 'excel' && (
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-[#d8ead8] bg-white p-6 space-y-4">
+            <div className="rounded-2xl border border-[#E7DCDC] bg-white p-6 space-y-4">
               <h2 className="text-lg font-bold text-slate-900">Import Excel Product Catalogue</h2>
               <p className="text-sm text-slate-600">
                 Upload a <code>.xlsx</code> or <code>.xls</code> spreadsheet matching your product
@@ -1185,7 +1185,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                 <button
                   type="submit"
                   disabled={!excelFile || importingExcel}
-                  className="rounded-xl bg-[#2ecc71] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#25a85d] disabled:opacity-60"
+                  className="rounded-xl bg-[#DC2626] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
                 >
                   {importingExcel ? 'Importing to Supabase...' : 'Upload & Upsert Products'}
                 </button>
@@ -1203,7 +1203,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#d8ead8] bg-white p-6 space-y-4">
+            <div className="rounded-2xl border border-[#E7DCDC] bg-white p-6 space-y-4">
               <h2 className="text-lg font-bold text-slate-900">Export Excel Product Catalogue</h2>
               <p className="text-sm text-slate-600">
                 Download your live Supabase PostgreSQL catalogue as a clean <code>.xlsx</code>{' '}
@@ -1232,7 +1232,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
         )}
 
         {activeTab === 'images' && (
-          <section className="rounded-2xl border border-[#d8ead8] bg-white p-6 space-y-6">
+          <section className="rounded-2xl border border-[#E7DCDC] bg-white p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">Cloudinary Product Gallery</h2>
@@ -1255,7 +1255,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
 
             <form
               onSubmit={handleImageUpload}
-              className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-[#f7fbf7] p-4 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-[#FAF8F8] p-4 sm:grid-cols-2"
             >
               <input
                 type="file"
@@ -1282,7 +1282,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                 <button
                   type="submit"
                   disabled={uploadingImage || !selectedProductId}
-                  className="rounded-xl bg-[#2ecc71] px-4 py-2 text-sm font-semibold text-white hover:bg-[#25a85d] disabled:opacity-60"
+                  className="rounded-xl bg-[#DC2626] px-4 py-2 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
                 >
                   {uploadingImage ? 'Uploading...' : 'Upload to Cloudinary'}
                 </button>
@@ -1316,7 +1316,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                           <button
                             type="button"
                             onClick={() => void handleSetPrimaryImage(img.id)}
-                            className="font-semibold text-[#25a85d] hover:underline"
+                            className="font-semibold text-[#B91C1C] hover:underline"
                           >
                             Make Primary
                           </button>
@@ -1338,7 +1338,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
         )}
 
         {activeTab === 'enrich' && (
-          <section className="rounded-2xl border border-[#d8ead8] bg-white p-6 space-y-4">
+          <section className="rounded-2xl border border-[#E7DCDC] bg-white p-6 space-y-4">
             <h2 className="text-lg font-bold text-slate-900">
               SerpAPI + Cloudinary Automated Image Enrichment
             </h2>
@@ -1373,7 +1373,7 @@ export function AdminDashboard({ initialTab = 'products' }: AdminDashboardProps)
                 type="button"
                 onClick={() => void handleEnrich()}
                 disabled={enriching}
-                className="rounded-xl bg-[#2ecc71] px-5 py-2 text-sm font-semibold text-white hover:bg-[#25a85d] disabled:opacity-60"
+                className="rounded-xl bg-[#DC2626] px-5 py-2 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
               >
                 {enriching ? 'Enriching...' : 'Run Batch Enrichment'}
               </button>

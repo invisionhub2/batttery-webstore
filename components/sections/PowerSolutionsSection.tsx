@@ -45,7 +45,7 @@ export const PowerSolutionsSection: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Editorial Architectural Photograph with subtle scale settle */}
-          <div className="lg:col-span-7 overflow-hidden rounded-lg bg-[#F4FAF3]">
+          <div className="lg:col-span-7 overflow-hidden rounded-lg bg-[#F6F2F2]">
             <ImageReveal className="relative aspect-[16/11] w-full will-change-transform">
               {!imgError ? (
                 <Image
@@ -58,7 +58,7 @@ export const PowerSolutionsSection: React.FC = () => {
                   onError={() => setImgError(true)}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-[#F4FAF3] text-sm text-[#6B7280]">
+                <div className="flex h-full w-full items-center justify-center bg-[#F6F2F2] text-sm text-[#6B7280]">
                   Power &amp; Electrical Installations
                 </div>
               )}
@@ -68,7 +68,7 @@ export const PowerSolutionsSection: React.FC = () => {
           {/* Asymmetric Editorial Copy with progressive benefit sequence */}
           <div className="lg:col-span-5">
             <SectionReveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#25A85D]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
                 Power Solutions
               </p>
               <h2
@@ -106,14 +106,14 @@ export const PowerSolutionsSection: React.FC = () => {
             <SectionReveal delay={0.18} className="mt-9 flex flex-wrap items-center gap-6">
               <Link
                 href="/products"
-                className="group inline-flex h-12 items-center gap-2 rounded-lg bg-[#2ECC71] px-6 text-sm font-semibold text-[#0F172A] transition-all duration-150 ease-out hover:bg-[#25A85D] hover:text-white active:scale-[0.975]"
+                className="group inline-flex h-12 items-center gap-2 rounded-lg text-white transition-all duration-150 ease-out hover:bg-[#B91C1C] hover:text-white active:scale-[0.975]"
               >
                 <span>Browse Equipment</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
               </Link>
               <Link
                 href="/contact"
-                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E293B] underline decoration-[#D8EAD8] underline-offset-8 transition-colors duration-150 hover:text-[#25A85D] hover:decoration-[#25A85D] active:opacity-80"
+                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E293B] underline decoration-[#E7DCDC] underline-offset-8 transition-colors duration-150 hover:text-[#B91C1C] hover:decoration-[#B91C1C] active:opacity-80"
               >
                 <span>Ask for Guidance</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />

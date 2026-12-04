@@ -13,7 +13,7 @@ interface ProductGalleryProps {
 }
 
 const FallbackPlaceholder = ({ name, large = false }: { name: string; large?: boolean }) => (
-  <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 bg-[#F4FAF3] p-6 text-[#6B7280]">
+  <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 bg-[#F6F2F2] p-6 text-[#6B7280]">
     <Package className={large ? 'h-12 w-12 text-[#94A3B8]' : 'h-6 w-6 text-[#94A3B8]'} strokeWidth={1.4} />
     {large && (
       <span className="max-w-xs text-center text-xs font-medium text-[#6B7280]">{name}</span>
@@ -73,7 +73,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({
       <div
         onMouseEnter={() => setIsZoomed(true)}
         onMouseLeave={() => setIsZoomed(false)}
-        className={`relative aspect-square w-full overflow-hidden rounded-xl border border-[#D8EAD8] bg-[#F7FBF7] ${
+        className={`relative aspect-square w-full overflow-hidden rounded-xl border border-[#E7DCDC] bg-[#FAF8F8] ${
           hasValidActiveImage ? 'cursor-zoom-in' : 'cursor-default'
         }`}
       >
@@ -110,7 +110,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({
               type="button"
               onClick={goPrev}
               aria-label="Previous image"
-              className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg border border-[#D8EAD8] bg-white/95 text-[#1E293B] shadow-xs transition-colors hover:border-[#25A85D] hover:text-[#25A85D] cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7DCDC] bg-white/95 text-[#1E293B] shadow-xs transition-colors hover:border-[#B91C1C] hover:text-[#B91C1C] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -118,7 +118,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({
               type="button"
               onClick={goNext}
               aria-label="Next image"
-              className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg border border-[#D8EAD8] bg-white/95 text-[#1E293B] shadow-xs transition-colors hover:border-[#25A85D] hover:text-[#25A85D] cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7DCDC] bg-white/95 text-[#1E293B] shadow-xs transition-colors hover:border-[#B91C1C] hover:text-[#B91C1C] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -129,11 +129,11 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({
         {hasValidActiveImage && (
           <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2">
             {hasMultiple && (
-              <span className="rounded-md border border-[#D8EAD8] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#1E293B] tabular-nums">
+              <span className="rounded-md border border-[#E7DCDC] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#1E293B] tabular-nums">
                 {safeIndex + 1} / {validImages.length}
               </span>
             )}
-            <span className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg border border-[#D8EAD8] bg-white/95 text-[#1E293B]">
+            <span className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7DCDC] bg-white/95 text-[#1E293B]">
               <ZoomIn className="h-4 w-4" strokeWidth={1.8} />
             </span>
           </div>
@@ -154,8 +154,8 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({
                 aria-pressed={active}
                 className={`relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg border bg-white transition-all duration-150 cursor-pointer ${
                   active
-                    ? 'border-[#25A85D] ring-2 ring-[#2ECC71]/30'
-                    : 'border-[#D8EAD8] opacity-75 hover:opacity-100 hover:border-[#BDD8BD]'
+                    ? 'border-[#B91C1C] ring-2 ring-[#DC2626]/30'
+                    : 'border-[#E7DCDC] opacity-75 hover:opacity-100 hover:border-[#D8C2C2]'
                 }`}
               >
                 {!imageError[i] ? (

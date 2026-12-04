@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#F7FBF7] text-[#111827] antialiased font-sans selection:bg-[#2ECC71]/30 selection:text-[#111827]">
+      <body className="min-h-screen bg-[#FAF8F8] text-[#111827] antialiased font-sans selection:bg-[#DC2626]/30 selection:text-[#111827]">
         <QueryProvider>
           <MotionProvider>
             <BusinessContactProvider config={contactConfig}>

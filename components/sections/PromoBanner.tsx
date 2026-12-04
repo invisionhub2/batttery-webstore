@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 const PromoBanner: React.FC = () => (
-  <section className="bg-[#F7FBF7] py-12">
+  <section className="bg-[#FAF8F8] py-12">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="flex flex-col justify-between rounded-2xl border border-slate-700/60 bg-[#1E293B] p-8 sm:p-10">
           <div>
-            <p className="text-xs font-semibold text-[#6BE89F]">Trade &amp; Bulk Supply</p>
+            <p className="text-xs font-semibold text-[#FCA5A5]">Trade &amp; Bulk Supply</p>
             <h3 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Commercial Project Quotations
             </h3>
@@ -19,16 +19,16 @@ const PromoBanner: React.FC = () => (
           </div>
           <Link
             href="/contact"
-            className="group mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-lg bg-[#2ECC71] px-5 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#6BE89F]"
+            className="group mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-lg text-white transition-colors hover:bg-[#FCA5A5]"
           >
             <span>Request Quotation</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#D8EAD8] bg-white p-8 sm:p-10">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#E7DCDC] bg-white p-8 sm:p-10">
           <div>
-            <p className="text-xs font-semibold text-[#25A85D]">Live Inventory</p>
+            <p className="text-xs font-semibold text-[#B91C1C]">Live Inventory</p>
             <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
               Full Switchgear &amp; Accessories Range
             </h3>
@@ -39,7 +39,7 @@ const PromoBanner: React.FC = () => (
           </div>
           <Link
             href="/products"
-            className="group mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-lg border border-[#D8EAD8] bg-[#F7FBF7] px-5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#25A85D] hover:bg-[#F4FAF3]"
+            className="group mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-lg border border-[#E7DCDC] bg-[#FAF8F8] px-5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#B91C1C] hover:bg-[#F6F2F2]"
           >
             <span>Browse Catalogue</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />

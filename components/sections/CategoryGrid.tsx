@@ -116,7 +116,7 @@ const CategoryTile: React.FC<{
         href={`/products?category=${encodeURIComponent(item.name)}`}
         className="group block rounded-lg transition-transform duration-150 ease-out active:scale-[0.985] focus-visible:outline-none"
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#F4FAF3]">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#F6F2F2]">
           {!imgError ? (
             <Image
               src={meta.image}
@@ -128,14 +128,14 @@ const CategoryTile: React.FC<{
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#F4FAF3] text-sm font-medium text-[#6B7280]">
+            <div className="flex h-full w-full items-center justify-center bg-[#F6F2F2] text-sm font-medium text-[#6B7280]">
               {item.name}
             </div>
           )}
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold tracking-tight text-[#111827] transition-colors duration-150 group-hover:text-[#25A85D] group-active:text-[#25A85D]">
+          <h3 className="text-lg font-semibold tracking-tight text-[#111827] transition-colors duration-150 group-hover:text-[#B91C1C] group-active:text-[#B91C1C]">
             {item.name}
           </h3>
           <div className="flex items-center gap-2 shrink-0 text-[#6B7280]">
@@ -146,7 +146,7 @@ const CategoryTile: React.FC<{
             )}
             <ArrowRight
               aria-hidden="true"
-              className="h-4 w-4 text-[#25A85D] transition-transform duration-200 ease-out group-hover:translate-x-1"
+              className="h-4 w-4 text-[#B91C1C] transition-transform duration-200 ease-out group-hover:translate-x-1"
             />
           </div>
         </div>
@@ -169,7 +169,7 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categorySummary = [] }) => 
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <SectionReveal className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end lg:mb-14">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#25A85D]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
               Shop by Category
             </p>
             <h2
@@ -182,7 +182,7 @@ const CategoryGrid: React.FC<CategoryGridProps> = ({ categorySummary = [] }) => 
 
           <Link
             href="/products"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#1E293B] transition-colors duration-150 hover:text-[#25A85D] whitespace-nowrap self-start sm:self-auto active:opacity-80"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#1E293B] transition-colors duration-150 hover:text-[#B91C1C] whitespace-nowrap self-start sm:self-auto active:opacity-80"
           >
             <span>Explore all categories</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />

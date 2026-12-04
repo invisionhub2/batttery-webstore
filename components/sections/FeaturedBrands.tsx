@@ -21,11 +21,11 @@ export default function FeaturedBrands({ brands = [] }: FeaturedBrandsProps) {
     <section
       id="brands"
       aria-labelledby="brands-heading"
-      className="bg-[#F4FAF3] py-20 sm:py-24 scroll-mt-20"
+      className="bg-[#F6F2F2] py-20 sm:py-24 scroll-mt-20"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <SectionReveal className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#25A85D]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
             Brands in Our Catalogue
           </p>
           <h2
@@ -49,7 +49,7 @@ export default function FeaturedBrands({ brands = [] }: FeaturedBrandsProps) {
               href={`/products?brand=${encodeURIComponent(brand.name)}`}
               className="group flex flex-col items-center gap-2 py-2 transition-opacity hover:opacity-100"
             >
-              <span className="text-3xl font-extrabold tracking-[-0.03em] text-[#1E293B] transition-colors duration-200 group-hover:text-[#25A85D] sm:text-4xl">
+              <span className="text-3xl font-extrabold tracking-[-0.03em] text-[#1E293B] transition-colors duration-200 group-hover:text-[#B91C1C] sm:text-4xl">
                 {brand.name}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] group-hover:text-[#111827] transition-colors">

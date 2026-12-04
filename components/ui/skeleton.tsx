@@ -30,7 +30,7 @@ const Skeleton: React.FC<SkeletonProps> = ({
 
 export const ProductCardSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div
-    className={`flex flex-col overflow-hidden rounded-xl border border-[#D8EAD8] bg-white ${className}`}
+    className={`flex flex-col overflow-hidden rounded-xl border border-[#E7DCDC] bg-white ${className}`}
   >
     <div className="aspect-[4/3] w-full skeleton-shimmer" />
     <div className="flex flex-col gap-3 p-5">
@@ -39,7 +39,7 @@ export const ProductCardSkeleton: React.FC<{ className?: string }> = ({ classNam
         <div className="h-4 w-full rounded skeleton-shimmer" />
         <div className="h-4 w-3/4 rounded skeleton-shimmer" />
       </div>
-      <div className="mt-2 border-t border-[#E7F0E7] pt-3 space-y-2.5">
+      <div className="mt-2 border-t border-[#F1E8E8] pt-3 space-y-2.5">
         <div className="flex justify-between">
           <div className="h-3 w-16 rounded skeleton-shimmer" />
           <div className="h-3 w-20 rounded skeleton-shimmer" />
@@ -63,7 +63,7 @@ export const TextSkeleton: React.FC<{ lines?: number; className?: string }> = ({
 
 export const CategoryCardSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div
-    className={`flex flex-col overflow-hidden rounded-xl border border-[#D8EAD8] bg-white ${className}`}
+    className={`flex flex-col overflow-hidden rounded-xl border border-[#E7DCDC] bg-white ${className}`}
   >
     <div className="aspect-[16/10] w-full skeleton-shimmer" />
     <div className="space-y-2 p-5">

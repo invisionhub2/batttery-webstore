@@ -368,7 +368,7 @@ export function ProductsView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7FBF7] pb-20">
+    <div className="min-h-screen bg-[#FAF8F8] pb-20">
       <ProductHeader
         resultCount={filteredProducts.length}
         search={search}
@@ -420,7 +420,7 @@ export function ProductsView({
                       transition={{ duration: 0.15 }}
                       type="button"
                       onClick={() => handleRemoveChip(chip)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#D8EAD8] bg-white px-2.5 py-1 text-xs font-medium text-[#1E293B] transition-colors hover:border-[#25A85D] hover:bg-[#F4FAF3] hover:text-[#111827] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E7DCDC] bg-white px-2.5 py-1 text-xs font-medium text-[#1E293B] transition-colors hover:border-[#B91C1C] hover:bg-[#F6F2F2] hover:text-[#111827] cursor-pointer"
                     >
                       <span>{chip.label}</span>
                       <X className="h-3.5 w-3.5 text-[#6B7280]" aria-hidden="true" />
@@ -430,7 +430,7 @@ export function ProductsView({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="ml-1 text-xs font-semibold text-[#25A85D] transition-colors hover:text-[#1B8247] hover:underline cursor-pointer"
+                  className="ml-1 text-xs font-semibold text-[#B91C1C] transition-colors hover:text-[#991B1B] hover:underline cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -478,14 +478,14 @@ export function ProductsView({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={TRANSITION_DRAWER}
-              className="relative z-10 ml-auto flex h-full w-full max-w-xs flex-col bg-[#F7FBF7] shadow-2xl"
+              className="relative z-10 ml-auto flex h-full w-full max-w-xs flex-col bg-[#FAF8F8] shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-[#D8EAD8] bg-white px-5 py-4">
+              <div className="flex items-center justify-between border-b border-[#E7DCDC] bg-white px-5 py-4">
                 <span className="text-base font-bold text-[#111827]">Filter Catalogue</span>
                 <button
                   type="button"
                   onClick={() => setIsMobileFiltersOpen(false)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#F4FAF3] hover:text-[#111827] cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#F6F2F2] hover:text-[#111827] cursor-pointer"
                   aria-label="Close filters"
                 >
                   <X className="h-5 w-5" />
@@ -503,11 +503,11 @@ export function ProductsView({
                 />
               </div>
 
-              <div className="border-t border-[#D8EAD8] bg-white p-4">
+              <div className="border-t border-[#E7DCDC] bg-white p-4">
                 <button
                   type="button"
                   onClick={() => setIsMobileFiltersOpen(false)}
-                  className="h-11 w-full rounded-lg bg-[#25A85D] text-sm font-semibold text-white transition-colors hover:bg-[#1B8247] cursor-pointer"
+                  className="h-11 w-full rounded-lg bg-[#B91C1C] text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] cursor-pointer"
                 >
                   Show {filteredProducts.length.toLocaleString()}{' '}
                   {filteredProducts.length === 1 ? 'Result' : 'Results'}

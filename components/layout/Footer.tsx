@@ -60,7 +60,7 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-baseline w-fit">
               <span className="text-2xl font-extrabold tracking-tight text-white">Jav</span>
-              <span className="text-2xl font-extrabold tracking-tight text-[#2ECC71]">aL</span>
+              <span className="text-2xl font-extrabold tracking-tight text-[#DC2626]">aL</span>
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-slate-400">
               {contact.businessName} — Batteries, electrical switchgear, circuit protection,
@@ -85,7 +85,7 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
                 <li key={name}>
                   <Link
                     href={`/products?category=${encodeURIComponent(name)}`}
-                    className="transition-colors duration-150 hover:text-[#2ECC71]"
+                    className="transition-colors duration-150 hover:text-[#DC2626]"
                   >
                     {name}
                   </Link>
@@ -104,7 +104,7 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="transition-colors duration-150 hover:text-[#2ECC71]"
+                    className="transition-colors duration-150 hover:text-[#DC2626]"
                   >
                     {link.label}
                   </Link>
@@ -127,9 +127,9 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Chat with ${contact.businessName} on WhatsApp`}
-                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#2ECC71]"
+                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#DC2626]"
                     >
-                      <WhatsAppIcon className="h-4 w-4 text-[#2ECC71] shrink-0" />
+                      <WhatsAppIcon className="h-4 w-4 text-[#DC2626] shrink-0" />
                       <span>WhatsApp{displayWhatsApp ? ` · ${displayWhatsApp}` : ''}</span>
                     </a>
                   </li>
@@ -139,9 +139,9 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
                     <a
                       href={phoneHref}
                       aria-label={`Call ${contact.businessName} at ${displayPhone}`}
-                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#2ECC71]"
+                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#DC2626]"
                     >
-                      <Phone className="h-4 w-4 text-[#2ECC71] shrink-0" />
+                      <Phone className="h-4 w-4 text-[#DC2626] shrink-0" />
                       <span>{displayPhone}</span>
                     </a>
                   </li>
@@ -150,7 +150,7 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
             ) : (
               <p className="text-sm text-slate-400">
                 Visit our{' '}
-                <Link href="/contact" className="text-[#2ECC71] hover:underline">
+                <Link href="/contact" className="text-[#DC2626] hover:underline">
                   contact page
                 </Link>{' '}
                 to reach our team directly.

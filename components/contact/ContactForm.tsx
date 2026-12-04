@@ -33,7 +33,7 @@ const Field = ({
   <div>
     <label className="mb-1.5 block text-xs font-semibold text-[#111827]">
       {label}
-      {required && <span className="ml-1 text-[#25A85D]">*</span>}
+      {required && <span className="ml-1 text-[#B91C1C]">*</span>}
     </label>
     {children}
     {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
@@ -122,19 +122,19 @@ const ContactForm: React.FC = () => {
   });
 
   const inputClass = (hasError: boolean) =>
-    `w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#111827] bg-[#F7FBF7] placeholder:text-[#6B7280] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2ECC71]/20 ${
-      hasError ? 'border-red-500' : 'border-[#D8EAD8] focus:border-[#25A85D]'
+    `w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#111827] bg-[#FAF8F8] placeholder:text-[#6B7280] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 ${
+      hasError ? 'border-red-500' : 'border-[#E7DCDC] focus:border-[#B91C1C]'
     }`;
 
   return (
-    <div className="rounded-xl border border-[#D8EAD8] bg-white p-6 sm:p-7">
+    <div className="rounded-xl border border-[#E7DCDC] bg-white p-6 sm:p-7">
       <h2 className="text-lg font-bold tracking-tight text-[#111827]">Send Us a Product Enquiry</h2>
       <p className="mt-1 mb-6 text-sm text-[#6B7280]">
         Ask about pricing, technical specs, availability, or bulk orders without creating an account.
       </p>
 
       {status.type === 'success' && (
-        <div className="mb-5 flex items-center gap-2.5 rounded-lg border border-[#BDECCB] bg-[#EAF8EF] p-3.5 text-sm font-medium text-[#1B8247]">
+        <div className="mb-5 flex items-center gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3.5 text-sm font-medium text-[#991B1B]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{status.message}</span>
         </div>
@@ -146,7 +146,7 @@ const ContactForm: React.FC = () => {
           {status.fallbackMailto && (
             <a
               href={status.fallbackMailto}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#25A85D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#B91C1C] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#991B1B]"
             >
               Open in Your Email App Instead →
             </a>
@@ -205,7 +205,7 @@ const ContactForm: React.FC = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-1 h-12 w-full rounded-lg bg-[#25A85D] text-sm font-semibold text-white transition-colors hover:bg-[#1B8247] disabled:bg-slate-400 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99]"
+          className="mt-1 h-12 w-full rounded-lg bg-[#B91C1C] text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] disabled:bg-slate-400 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99]"
         >
           {isSubmitting ? 'Sending Enquiry...' : 'Submit Enquiry'}
         </button>

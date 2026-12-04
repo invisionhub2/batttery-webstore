@@ -66,11 +66,11 @@ export const BatteryGuideSection: React.FC = () => {
   return (
     <section
       id="battery-guide"
-      className="scroll-mt-20 border-t border-[#D8EAD8] bg-[#F7FBF7] py-16 sm:py-20"
+      className="scroll-mt-20 border-t border-[#E7DCDC] bg-[#FAF8F8] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="mb-10 max-w-2xl">
-          <p className="text-xs font-semibold text-[#25A85D]">Buyer&apos;s Technical Guide</p>
+          <p className="text-xs font-semibold text-[#B91C1C]">Buyer&apos;s Technical Guide</p>
           <h2 className="mt-1.5 text-balance text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
             Understanding battery chemistry &amp; ratings
           </h2>
@@ -83,27 +83,27 @@ export const BatteryGuideSection: React.FC = () => {
         {/* Comparison Table */}
         <SectionReveal
           delay={0.05}
-          className="overflow-hidden rounded-xl border border-[#D8EAD8] bg-white"
+          className="overflow-hidden rounded-xl border border-[#E7DCDC] bg-white"
         >
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#D8EAD8] bg-[#F4FAF3] text-xs font-semibold text-[#1E293B]">
+                <tr className="border-b border-[#E7DCDC] bg-[#F6F2F2] text-xs font-semibold text-[#1E293B]">
                   <th className="px-6 py-4">Specification Metric</th>
-                  <th className="px-6 py-4 text-[#1B8247] bg-[#EAF8EF]">
+                  <th className="px-6 py-4 text-[#991B1B] bg-[#FEF2F2]">
                     LiFePO4 Lithium · Recommended
                   </th>
                   <th className="px-6 py-4 text-[#6B7280]">Tubular / Sealed Gel Lead-Acid</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E7F0E7] text-sm">
+              <tbody className="divide-y divide-[#F1E8E8] text-sm">
                 {comparisonRows.map((row) => (
-                  <tr key={row.feature} className="transition-colors hover:bg-[#F7FBF7]">
+                  <tr key={row.feature} className="transition-colors hover:bg-[#FAF8F8]">
                     <td className="px-6 py-4 font-semibold text-[#111827]">{row.feature}</td>
-                    <td className="px-6 py-4 bg-[#F4FAF3]/55 font-medium text-[#111827]">
+                    <td className="px-6 py-4 bg-[#F6F2F2]/55 font-medium text-[#111827]">
                       <span className="inline-flex items-start gap-2">
                         <Check
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#25A85D]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]"
                           strokeWidth={2.5}
                         />
                         <span>{row.lithium}</span>
@@ -122,7 +122,7 @@ export const BatteryGuideSection: React.FC = () => {
           <h3 className="mb-4 text-lg font-bold tracking-tight text-[#111827]">
             Specification glossary
           </h3>
-          <div className="overflow-hidden rounded-xl border border-[#D8EAD8] bg-white divide-y divide-[#E7F0E7]">
+          <div className="overflow-hidden rounded-xl border border-[#E7DCDC] bg-white divide-y divide-[#F1E8E8]">
             {glossaryItems.map((item, idx) => {
               const isOpen = openGlossary === idx;
               return (
@@ -131,12 +131,12 @@ export const BatteryGuideSection: React.FC = () => {
                     type="button"
                     onClick={() => setOpenGlossary(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F4FAF3]/60 cursor-pointer"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F6F2F2]/60 cursor-pointer"
                   >
                     <span className="text-sm font-semibold text-[#111827]">{item.term}</span>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-[#6B7280] transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#25A85D]' : ''
+                        isOpen ? 'rotate-180 text-[#B91C1C]' : ''
                       }`}
                     />
                   </button>
