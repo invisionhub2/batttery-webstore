@@ -2,8 +2,15 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Mail, MessageCircle, Phone, Send } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
+import { WhatsAppIcon } from '@/components/contact/WhatsAppButton';
+import {
+  buildGeneralWhatsAppMessage,
+  buildTelLink,
+  buildWhatsAppLink,
+  formatDisplayPhone,
+} from '@/lib/config/business-contact';
 
 export interface FooterCategoryItem {
   name: string;
@@ -35,9 +42,15 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
       ? categories.slice(0, 6).map((c) => c.name)
       : DEFAULT_FOOTER_CATEGORIES;
 
-  const hasDirectChannels = Boolean(
-    contact.email || contact.phone || contact.whatsapp || contact.telegram
+  const whatsappHref = buildWhatsAppLink(
+    contact.whatsapp,
+    buildGeneralWhatsAppMessage(contact.businessName)
   );
+  const phoneHref = buildTelLink(contact.phone);
+  const displayPhone = formatDisplayPhone(contact.phone);
+  const displayWhatsApp = formatDisplayPhone(contact.whatsapp);
+
+  const hasDirectChannels = Boolean(whatsappHref || phoneHref);
 
   return (
     <footer className="bg-[#1E293B] text-slate-300">
@@ -107,51 +120,29 @@ const Footer: React.FC<{ categories?: FooterCategoryItem[] }> = ({ categories })
             </h4>
             {hasDirectChannels ? (
               <ul className="space-y-3 text-sm text-slate-300">
-                {contact.phone && (
+                {whatsappHref && (
                   <li>
                     <a
-                      href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Chat with ${contact.businessName} on WhatsApp`}
+                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#2ECC71]"
+                    >
+                      <WhatsAppIcon className="h-4 w-4 text-[#2ECC71] shrink-0" />
+                      <span>WhatsApp{displayWhatsApp ? ` · ${displayWhatsApp}` : ''}</span>
+                    </a>
+                  </li>
+                )}
+                {phoneHref && displayPhone && (
+                  <li>
+                    <a
+                      href={phoneHref}
+                      aria-label={`Call ${contact.businessName} at ${displayPhone}`}
                       className="inline-flex items-center gap-2.5 transition-colors hover:text-[#2ECC71]"
                     >
                       <Phone className="h-4 w-4 text-[#2ECC71] shrink-0" />
-                      <span>{contact.phone}</span>
-                    </a>
-                  </li>
-                )}
-                {contact.email && (
-                  <li>
-                    <a
-                      href={`mailto:${contact.email}`}
-                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#2ECC71] break-all"
-                    >
-                      <Mail className="h-4 w-4 text-[#2ECC71] shrink-0" />
-                      <span>{contact.email}</span>
-                    </a>
-                  </li>
-                )}
-                {contact.whatsapp && (
-                  <li>
-                    <a
-                      href={`https://wa.me/${contact.whatsapp}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#2ECC71]"
-                    >
-                      <MessageCircle className="h-4 w-4 text-[#2ECC71] shrink-0" />
-                      <span>WhatsApp</span>
-                    </a>
-                  </li>
-                )}
-                {contact.telegram && (
-                  <li>
-                    <a
-                      href={`https://t.me/${contact.telegram}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2.5 transition-colors hover:text-[#2ECC71]"
-                    >
-                      <Send className="h-4 w-4 text-[#2ECC71] shrink-0" />
-                      <span>Telegram</span>
+                      <span>{displayPhone}</span>
                     </a>
                   </li>
                 )}

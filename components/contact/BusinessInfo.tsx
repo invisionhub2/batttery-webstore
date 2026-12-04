@@ -2,48 +2,43 @@
 
 import React from 'react';
 import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
+import {
+  buildGeneralWhatsAppMessage,
+  buildTelLink,
+  buildWhatsAppLink,
+  formatDisplayPhone,
+} from '@/lib/config/business-contact';
 
 const BusinessInfo: React.FC = () => {
   const contact = useBusinessContact();
+  const whatsappHref = buildWhatsAppLink(
+    contact.whatsapp,
+    buildGeneralWhatsAppMessage(contact.businessName)
+  );
+  const displayWhatsApp = formatDisplayPhone(contact.whatsapp);
+  const phoneHref = buildTelLink(contact.phone);
+  const displayPhone = formatDisplayPhone(contact.phone);
 
   const items: Array<{
     label: string;
     value: string;
     href: string | null;
   }> = [
-    ...(contact.phone
+    ...(whatsappHref && displayWhatsApp
       ? [
           {
-            label: 'Phone',
-            value: contact.phone,
-            href: `tel:${contact.phone.replace(/[^0-9+]/g, '')}`,
+            label: 'WhatsApp (Primary)',
+            value: displayWhatsApp,
+            href: whatsappHref,
           },
         ]
       : []),
-    ...(contact.email
+    ...(phoneHref && displayPhone
       ? [
           {
-            label: 'Email',
-            value: contact.email,
-            href: `mailto:${contact.email}`,
-          },
-        ]
-      : []),
-    ...(contact.whatsapp
-      ? [
-          {
-            label: 'WhatsApp',
-            value: `+${contact.whatsapp}`,
-            href: `https://wa.me/${contact.whatsapp}`,
-          },
-        ]
-      : []),
-    ...(contact.telegram
-      ? [
-          {
-            label: 'Telegram',
-            value: `@${contact.telegram}`,
-            href: `https://t.me/${contact.telegram}`,
+            label: 'Direct Phone',
+            value: displayPhone,
+            href: phoneHref,
           },
         ]
       : []),

@@ -3,6 +3,8 @@ import ProductDetails from '@/components/product/ProductDetails';
 import SpecificationsTable from '@/components/product/SpecificationsTable';
 import { ProductBreadcrumbs } from '@/features/products/components/detail/ProductBreadcrumbs';
 import { RelatedProductsSection } from '@/features/products/components/detail/RelatedProductsSection';
+import { WhatsAppButton } from '@/components/contact/WhatsAppButton';
+import { CallButton } from '@/components/contact/CallButton';
 import { Product } from '@/database/types';
 
 type ProductDetailViewProps = {
@@ -49,13 +51,13 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
         <RelatedProductsSection products={relatedProducts} />
       </div>
 
-      {/* Subtle, non-obstructive mobile enquiry action bar (compact height <= 60px) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D8EAD8] bg-white/95 backdrop-blur-md px-4 py-2.5 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.12)] lg:hidden">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+      {/* Subtle, non-obstructive mobile WhatsApp + Call action bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D8EAD8] bg-white/95 backdrop-blur-md px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.12)] lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-[#111827]">{product.name}</p>
             <p
-              className={`text-[11px] font-medium ${
+              className={`truncate text-[11px] font-medium ${
                 isOutOfStock ? 'text-red-600' : 'text-[#1B8247]'
               }`}
             >
@@ -63,12 +65,20 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
               {product.sku ? ` · ${product.sku}` : ''}
             </p>
           </div>
-          <a
-            href="#product-enquiry-panel"
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#25A85D] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] whitespace-nowrap"
-          >
-            Enquire Now
-          </a>
+          <div className="flex shrink-0 items-center gap-2">
+            <CallButton size="icon" variant="outline" />
+            <WhatsAppButton
+              product={{
+                id: product.id,
+                name: product.name ?? 'Product',
+                sku: product.sku,
+                slug: product.slug,
+              }}
+              label="WhatsApp"
+              size="sm"
+              variant="primary"
+            />
+          </div>
         </div>
       </div>
     </div>

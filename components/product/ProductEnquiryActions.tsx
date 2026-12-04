@@ -2,11 +2,15 @@
 
 import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { Check, Copy, Mail, MessageCircle, Phone, Send } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
+import { WhatsAppButton } from '@/components/contact/WhatsAppButton';
+import { CallButton } from '@/components/contact/CallButton';
 import {
-  buildEnquiryPayloads,
+  buildProductUrl,
+  buildProductWhatsAppMessage,
+  buildTelLink,
+  formatDisplayPhone,
   type ProductEnquiryContext,
 } from '@/lib/config/business-contact';
 
@@ -25,20 +29,34 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
   compact = false,
 }) => {
   const contact = useBusinessContact();
-  const [message, setMessage] = useState(
-    `Hello, I would like to enquire about availability, pricing, and ordering options for ${product.name}.`
-  );
+  const [customNote, setCustomNote] = useState('');
   const runtimeOrigin = useSyncExternalStore(subscribeOrigin, getClientOrigin, getServerOrigin);
   const [copied, setCopied] = useState(false);
 
-  const payloads = useMemo(
-    () => buildEnquiryPayloads(product, contact, message, runtimeOrigin),
-    [product, contact, message, runtimeOrigin]
+  const productUrl = useMemo(
+    () => buildProductUrl(product, runtimeOrigin ?? contact.siteUrl),
+    [product, runtimeOrigin, contact.siteUrl]
   );
+
+  const whatsappMessage = useMemo(
+    () =>
+      buildProductWhatsAppMessage(
+        product,
+        contact.businessName,
+        productUrl,
+        customNote
+      ),
+    [product, contact.businessName, productUrl, customNote]
+  );
+
+  const hasWhatsApp = Boolean(contact.whatsapp);
+  const hasPhone = Boolean(buildTelLink(contact.phone));
+  const displayPhone = formatDisplayPhone(contact.phone);
+  const hasDirectChannel = hasWhatsApp || hasPhone;
 
   const handleCopySummary = async () => {
     try {
-      await navigator.clipboard.writeText(payloads.summaryText);
+      await navigator.clipboard.writeText(whatsappMessage);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -56,7 +74,7 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
         <div>
           <p className="text-xs font-semibold text-[#25A85D]">Direct Sales &amp; Technical Desk</p>
           <h2 className="mt-0.5 text-base font-bold tracking-tight text-[#111827] sm:text-lg">
-            Enquire About This Product
+            Inquire About This Product
           </h2>
         </div>
         {product.sku && (
@@ -66,108 +84,88 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
         )}
       </div>
 
-      {/* Auto-included product context preview */}
-      <div className="rounded-lg border border-[#E7F0E7] bg-[#F7FBF7] px-3.5 py-2.5 text-xs text-[#475569] space-y-1">
-        <div className="font-semibold text-[#111827]">{product.name}</div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[#6B7280]">
-          <span className="font-mono tabular-nums">SKU: {product.sku || 'N/A'}</span>
-          {payloads.formattedPrice && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">Price: {payloads.formattedPrice}</span>
-            </>
-          )}
-          <span aria-hidden="true">·</span>
-          <span>{product.stockStatus ?? 'In Stock'}</span>
-        </div>
-      </div>
-
-      {/* Customer Enquiry Message */}
-      <div>
-        <label
-          htmlFor={`enquiry-message-${product.id}`}
-          className="mb-1.5 block text-xs font-semibold text-[#111827]"
-        >
-          Your Enquiry Message
-        </label>
-        <textarea
-          id={`enquiry-message-${product.id}`}
-          rows={3}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Ask about quantity, bulk pricing, delivery timeline, or technical specs..."
-          className="w-full rounded-lg border border-[#D8EAD8] bg-[#F7FBF7] px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#25A85D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2ECC71]/20"
-        />
-        <p className="mt-1.5 text-[11px] text-[#6B7280]">
-          Product name, SKU, and page link are automatically included. No account required.
-        </p>
-      </div>
-
-      {/* Four configurable contact channels */}
-      {payloads.hasAnyChannel ? (
+      {/* Primary WhatsApp & Secondary Direct Call actions */}
+      {hasDirectChannel ? (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {payloads.whatsappHref && (
-            <motion.a
-              whileTap={{ scale: 0.985 }}
-              href={payloads.whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#25A85D] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] sm:text-sm"
-            >
-              <MessageCircle className="h-4 w-4 shrink-0" />
-              <span>WhatsApp Enquiry</span>
-            </motion.a>
+          {hasWhatsApp && (
+            <WhatsAppButton
+              product={product}
+              customNote={customNote}
+              label="WhatsApp Us"
+              size="lg"
+              variant="primary"
+              fullWidth
+            />
           )}
-
-          {payloads.telegramHref && (
-            <motion.a
-              whileTap={{ scale: 0.985 }}
-              href={payloads.telegramHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#0088cc] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0070a8] sm:text-sm"
-            >
-              <Send className="h-4 w-4 shrink-0" />
-              <span>Telegram Enquiry</span>
-            </motion.a>
-          )}
-
-          {payloads.emailHref && (
-            <motion.a
-              whileTap={{ scale: 0.985 }}
-              href={payloads.emailHref}
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#1E293B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0F172A] sm:text-sm"
-            >
-              <Mail className="h-4 w-4 shrink-0" />
-              <span>Email Enquiry</span>
-            </motion.a>
-          )}
-
-          {payloads.phoneHref && (
-            <motion.a
-              whileTap={{ scale: 0.985 }}
-              href={payloads.phoneHref}
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D8EAD8] bg-[#F7FBF7] px-4 py-2.5 text-xs font-semibold text-[#111827] transition-colors hover:border-[#25A85D] hover:bg-[#F4FAF3] sm:text-sm"
-            >
-              <Phone className="h-4 w-4 shrink-0 text-[#25A85D]" />
-              <span className="truncate">Call {contact.phone}</span>
-            </motion.a>
+          {hasPhone && (
+            <CallButton
+              label="Call Now"
+              size="lg"
+              variant="outline"
+              fullWidth
+            />
           )}
         </div>
       ) : (
         <div className="rounded-lg border border-[#D8EAD8] bg-[#F4FAF3] p-4 text-xs text-[#1E293B] space-y-2">
           <p className="font-medium">
-            Direct instant contact channels are not configured yet. Submit your request through our
-            enquiry form and our sales team will follow up.
+            Direct WhatsApp and phone lines are currently unavailable. Visit our contact page to
+            reach our team.
           </p>
           <Link
             href={`/contact?product=${encodeURIComponent(product.name)}&sku=${encodeURIComponent(
               product.sku || ''
-            )}&url=${encodeURIComponent(payloads.productUrl)}`}
+            )}&url=${encodeURIComponent(productUrl)}`}
             className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#25A85D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247]"
           >
-            Open Enquiry Form →
+            Visit Contact Page →
           </Link>
+        </div>
+      )}
+
+      {displayPhone && (
+        <p className="text-xs text-[#6B7280]">
+          Ask for current availability, pricing, warranty, and delivery options. Direct line:{' '}
+          <a
+            href={buildTelLink(contact.phone) ?? undefined}
+            className="font-semibold text-[#111827] transition-colors hover:text-[#25A85D]"
+          >
+            {displayPhone}
+          </a>
+        </p>
+      )}
+
+      {/* Optional customer note appended to the prefilled WhatsApp message */}
+      <div>
+        <label
+          htmlFor={`enquiry-note-${product.id}`}
+          className="mb-1.5 block text-xs font-semibold text-[#111827]"
+        >
+          Optional Note (Quantity, Delivery Location, or Specs)
+        </label>
+        <textarea
+          id={`enquiry-note-${product.id}`}
+          rows={2}
+          value={customNote}
+          onChange={(e) => setCustomNote(e.target.value)}
+          placeholder="e.g. Need 4 units delivered to Lekki, Lagos..."
+          className="w-full rounded-lg border border-[#D8EAD8] bg-[#F7FBF7] px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#25A85D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2ECC71]/20"
+        />
+      </div>
+
+      {/* Auto-included WhatsApp message preview */}
+      {!compact && (
+        <div className="rounded-lg border border-[#E7F0E7] bg-[#F7FBF7] px-3.5 py-2.5 text-xs text-[#475569] space-y-1">
+          <p className="font-semibold text-[#111827]">Prefilled WhatsApp Details</p>
+          <p className="text-[#6B7280] leading-relaxed">
+            Includes product name (<span className="font-medium text-[#111827]">{product.name}</span>
+            ){product.sku ? (
+              <>
+                , SKU (<span className="font-mono tabular-nums text-[#111827]">{product.sku}</span>)
+              </>
+            ) : null}
+            , product link, and a request for availability, price, warranty, and delivery options.
+          </p>
         </div>
       )}
 
@@ -181,24 +179,17 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5 text-[#25A85D]" />
-              <span className="text-[#1B8247] font-semibold">Summary copied</span>
+              <span className="font-semibold text-[#1B8247]">Message copied</span>
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" />
-              <span>Copy summary for reference</span>
+              <span>Copy inquiry message</span>
             </>
           )}
         </button>
 
-        <Link
-          href={`/contact?product=${encodeURIComponent(product.name)}&sku=${encodeURIComponent(
-            product.sku || ''
-          )}&url=${encodeURIComponent(payloads.productUrl)}`}
-          className="font-semibold text-[#25A85D] hover:text-[#1B8247] hover:underline"
-        >
-          Send via contact form →
-        </Link>
+        <span className="text-[11px] text-[#6B7280]">No account required</span>
       </div>
     </div>
   );

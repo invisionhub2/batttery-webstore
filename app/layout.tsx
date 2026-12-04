@@ -6,6 +6,7 @@ import Footer from '@/components/layout/Footer';
 import QueryProvider from '@/components/providers/QueryProvider';
 import MotionProvider from '@/components/providers/MotionProvider';
 import { BusinessContactProvider } from '@/components/providers/BusinessContactProvider';
+import { FloatingWhatsAppButton } from '@/components/contact/FloatingWhatsAppButton';
 import { getBusinessContactConfig } from '@/lib/config/business-contact';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <main className="flex-1">{children}</main>
                 <Footer />
               </div>
+              <FloatingWhatsAppButton />
             </BusinessContactProvider>
           </MotionProvider>
         </QueryProvider>

@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEnquiryPayloads,
+  buildGeneralWhatsAppMessage,
+  buildProductWhatsAppMessage,
+  buildTelLink,
+  buildWhatsAppLink,
+  formatDisplayPhone,
   formatEnquiryPrice,
   getBusinessContactConfig,
   normalizeEmailAddress,
   normalizePhoneNumber,
   normalizeTelegramHandle,
   normalizeWhatsAppNumber,
+  toInternationalPhone,
   type BusinessContactConfig,
 } from '../lib/config/business-contact';
 
@@ -22,6 +28,65 @@ describe('Business Contact & Product Enquiry Configuration', () => {
     expect(normalizeTelegramHandle('https://t.me/javal_plug/')).toBe('javal_plug');
     expect(normalizeTelegramHandle('@javal_store')).toBe('javal_store');
     expect(normalizeTelegramHandle('javascript:alert(1)')).toBeNull();
+  });
+
+  it('normalizes domestic 11-digit Nigerian numbers to international WhatsApp and tel: formats', () => {
+    expect(normalizeWhatsAppNumber('08086507936')).toBe('2348086507936');
+    expect(normalizeWhatsAppNumber('0808 650 7936')).toBe('2348086507936');
+    expect(normalizeWhatsAppNumber('+234 808 650 7936')).toBe('2348086507936');
+    expect(normalizeWhatsAppNumber('002348086507936')).toBe('2348086507936');
+    expect(normalizeWhatsAppNumber('12345')).toBeNull();
+    expect(normalizeWhatsAppNumber('')).toBeNull();
+
+    expect(toInternationalPhone('08086507936')).toBe('+2348086507936');
+    expect(buildTelLink('08086507936')).toBe('tel:+2348086507936');
+    expect(buildTelLink('+234 808 650 7936')).toBe('tel:+2348086507936');
+    expect(buildTelLink('123')).toBeNull();
+    expect(buildTelLink(null)).toBeNull();
+
+    expect(formatDisplayPhone('08086507936')).toBe('+234 808 650 7936');
+    expect(formatDisplayPhone('+2348086507936')).toBe('+234 808 650 7936');
+    expect(formatDisplayPhone('2348086507936')).toBe('+234 808 650 7936');
+    expect(formatDisplayPhone('')).toBeNull();
+  });
+
+  it('generates contextual product and general WhatsApp Click-to-Chat links with encodeURIComponent', () => {
+    const productMessage = buildProductWhatsAppMessage(
+      {
+        id: 'prod-42',
+        name: 'Legrand Arteor 2-Gang Switch & Frame',
+        sku: 'LEG-5720-02',
+      },
+      'BatteryStore',
+      'https://batterystore.ng/products/prod-42'
+    );
+
+    expect(productMessage).toContain('Hello BatteryStore,');
+    expect(productMessage).toContain('Product: Legrand Arteor 2-Gang Switch & Frame');
+    expect(productMessage).toContain('SKU: LEG-5720-02');
+    expect(productMessage).toContain('Product link: https://batterystore.ng/products/prod-42');
+    expect(productMessage).toContain('availability, price, warranty and delivery options');
+
+    const waUrl = buildWhatsAppLink('08086507936', productMessage);
+    expect(waUrl).toMatch(/^https:\/\/wa\.me\/2348086507936\?text=/);
+    expect(waUrl).toContain(encodeURIComponent('Legrand Arteor 2-Gang Switch & Frame'));
+    expect(waUrl).toContain(encodeURIComponent('https://batterystore.ng/products/prod-42'));
+
+    // Omits SKU line cleanly when absent
+    const noSkuMessage = buildProductWhatsAppMessage(
+      { id: 'prod-99', name: '12V 200Ah Deep Cycle Battery', sku: null },
+      'BatteryStore',
+      'https://batterystore.ng/products/prod-99'
+    );
+    expect(noSkuMessage).not.toContain('SKU:');
+
+    const generalMessage = buildGeneralWhatsAppMessage('BatteryStore');
+    expect(generalMessage).toContain('Hello BatteryStore,');
+    expect(buildWhatsAppLink('2348086507936', generalMessage)).toContain(
+      'https://wa.me/2348086507936?text='
+    );
+    expect(buildWhatsAppLink(null, generalMessage)).toBeNull();
+    expect(buildWhatsAppLink('invalid', generalMessage)).toBeNull();
   });
 
   it('builds structured enquiry links for configured channels and hides unconfigured ones', () => {

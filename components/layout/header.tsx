@@ -9,6 +9,8 @@ import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react';
 import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
 import { EASE_OUT_EXPO, TRANSITION_DRAWER } from '@/components/motion/MotionPrimitives';
 import { LandingScrollRoadmap } from '@/components/motion/LandingScrollRoadmap';
+import { CallButton } from '@/components/contact/CallButton';
+import { WhatsAppButton } from '@/components/contact/WhatsAppButton';
 
 interface SearchSuggestion {
   id: string;
@@ -434,6 +436,12 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                 </AnimatePresence>
               </div>
 
+              <CallButton
+                size="icon"
+                variant="outline"
+                className="border-transparent bg-transparent hover:border-[#D8EAD8] hover:bg-[#F4FAF3]"
+              />
+
               <Link
                 href="/contact"
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-[#2ECC71] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-[#0F172A] transition-all duration-150 hover:bg-[#25A85D] hover:text-white whitespace-nowrap active:scale-[0.975]"
@@ -557,15 +565,33 @@ export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ catego
                 </div>
               </nav>
 
-              <div className="bg-[#F7FBF7] p-6 space-y-3">
-                <Link
-                  href="/contact"
+              <div className="bg-[#F7FBF7] p-6 space-y-2.5">
+                {contact.whatsapp ? (
+                  <WhatsAppButton
+                    label="WhatsApp Us"
+                    size="md"
+                    variant="primary"
+                    fullWidth
+                    onClick={() => setMobileOpen(false)}
+                  />
+                ) : (
+                  <Link
+                    href="/contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex h-12 w-full items-center justify-center rounded-lg bg-[#2ECC71] text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#25A85D] hover:text-white"
+                  >
+                    Talk to Us
+                  </Link>
+                )}
+                <CallButton
+                  label="Call Now"
+                  showNumber
+                  size="md"
+                  variant="outline"
+                  fullWidth
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-12 w-full items-center justify-center rounded-lg bg-[#2ECC71] text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#25A85D] hover:text-white"
-                >
-                  Talk to Us
-                </Link>
-                <div className="text-center">
+                />
+                <div className="pt-1 text-center">
                   <Link
                     href="/admin?tab=excel"
                     onClick={() => setMobileOpen(false)}

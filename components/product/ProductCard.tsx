@@ -7,6 +7,8 @@ import { motion } from 'motion/react';
 import { ArrowRight, MessageSquare, Package } from 'lucide-react';
 import { Product } from '@/database/types';
 import { ProductEnquiryModal } from './ProductEnquiryModal';
+import { WhatsAppButton } from '@/components/contact/WhatsAppButton';
+import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
 import { EASE_OUT_EXPO } from '@/components/motion/MotionPrimitives';
 
 export function enhanceProductImageUrl(url: string): string {
@@ -85,6 +87,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [imageError, setImageError] = useState(false);
   const [secondaryImageError, setSecondaryImageError] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const contact = useBusinessContact();
 
   const productImages = getProductImages(product);
   const imageUrl = productImages[0] ?? null;
@@ -92,6 +95,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const hasAlternateImage = Boolean(secondaryImageUrl && !secondaryImageError);
   const productHref = `/products/${product.id}`;
   const isOutOfStock = product.stockStatus === 'Out of Stock';
+  const enquiryContext = {
+    id: product.id,
+    name: product.name ?? 'Product',
+    sku: product.sku,
+    slug: product.slug,
+  };
 
   const handleOpenEnquiry = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -191,15 +200,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             >
               View Details
             </Link>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
-              onClick={handleOpenEnquiry}
-              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#25A85D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] cursor-pointer whitespace-nowrap"
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              <span>Enquire</span>
-            </motion.button>
+            {contact.whatsapp ? (
+              <WhatsAppButton
+                product={enquiryContext}
+                label="WhatsApp"
+                size="sm"
+                variant="primary"
+              />
+            ) : (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.98 }}
+                onClick={handleOpenEnquiry}
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#25A85D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] cursor-pointer whitespace-nowrap"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                <span>Enquire</span>
+              </motion.button>
+            )}
           </div>
         </motion.article>
 
@@ -302,15 +320,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
             </div>
 
-            {/* Primary Enquiry Action (always visible on touch & desktop) */}
-            <button
-              type="button"
-              onClick={handleOpenEnquiry}
-              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#1E293B] px-3 py-2.5 text-xs font-semibold text-white transition-all duration-150 ease-out hover:bg-[#25A85D] group-hover:bg-[#25A85D] group-hover:hover:bg-[#1B8247] active:scale-[0.975] cursor-pointer"
-            >
-              <MessageSquare className="h-3.5 w-3.5 shrink-0" />
-              <span>Enquire About This Product</span>
-            </button>
+            {/* Primary compact WhatsApp inquiry action */}
+            {contact.whatsapp ? (
+              <WhatsAppButton
+                product={enquiryContext}
+                label="WhatsApp Inquiry"
+                size="sm"
+                variant="dark"
+                fullWidth
+                className="min-h-[42px] group-hover:bg-[#25A85D] group-hover:hover:bg-[#1B8247] [&_svg]:group-hover:text-white"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenEnquiry}
+                className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#1E293B] px-3 py-2.5 text-xs font-semibold text-white transition-all duration-150 ease-out hover:bg-[#25A85D] group-hover:bg-[#25A85D] group-hover:hover:bg-[#1B8247] active:scale-[0.975] cursor-pointer"
+              >
+                <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+                <span>Enquire About This Product</span>
+              </button>
+            )}
 
             {/* Secondary Details Link (always visible & accessible on mobile + desktop) */}
             <Link

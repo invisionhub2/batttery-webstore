@@ -33,13 +33,27 @@ function cleanEnvValue(value?: string): string | null {
   return trimmed ? trimmed : null;
 }
 
+const DEFAULT_COUNTRY_CODE = '234';
+
 /**
  * Normalizes WhatsApp numbers to international digits only (for https://wa.me/<digits>).
+ * Converts domestic 11-digit Nigerian numbers (e.g. 08086507936 -> 2348086507936).
  */
-export function normalizeWhatsAppNumber(raw?: string | null): string | null {
+export function normalizeWhatsAppNumber(
+  raw?: string | null,
+  defaultCountryCode = DEFAULT_COUNTRY_CODE
+): string | null {
   if (!raw) return null;
-  const digits = raw.replace(/[^0-9]/g, '');
-  return digits.length >= 7 ? digits : null;
+  let digits = raw.replace(/[^0-9]/g, '');
+  if (!digits) return null;
+
+  if (digits.startsWith('00') && digits.length >= 12) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = `${defaultCountryCode}${digits.slice(1)}`;
+  }
+
+  return digits.length >= 10 && digits.length <= 15 ? digits : null;
 }
 
 /**
@@ -69,7 +83,7 @@ export function normalizeTelegramHandle(raw?: string | null): string | null {
 }
 
 /**
- * Normalizes a phone string for display and tel: URIs.
+ * Normalizes a phone string for storage/display.
  */
 export function normalizePhoneNumber(raw?: string | null): string | null {
   if (!raw) return null;
@@ -78,6 +92,61 @@ export function normalizePhoneNumber(raw?: string | null): string | null {
   const cleaned = trimmed.replace(/[^0-9+\s()-]/g, '').trim();
   const digitsOnly = cleaned.replace(/[^0-9]/g, '');
   return digitsOnly.length >= 6 ? cleaned : null;
+}
+
+/**
+ * Converts a phone string into an E.164-style international number (e.g. +2348086507936).
+ */
+export function toInternationalPhone(
+  raw?: string | null,
+  defaultCountryCode = DEFAULT_COUNTRY_CODE
+): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const hasPlus = trimmed.startsWith('+');
+  let digits = trimmed.replace(/[^0-9]/g, '');
+  if (!digits) return null;
+
+  if (!hasPlus) {
+    if (digits.startsWith('00') && digits.length >= 12) {
+      digits = digits.slice(2);
+    } else if (digits.length === 11 && digits.startsWith('0')) {
+      digits = `${defaultCountryCode}${digits.slice(1)}`;
+    }
+  }
+
+  if (digits.length < 7 || digits.length > 15) return null;
+  return `+${digits}`;
+}
+
+/**
+ * Builds a native tel: URI in international format (e.g. tel:+2348086507936).
+ */
+export function buildTelLink(
+  phone?: string | null,
+  defaultCountryCode = DEFAULT_COUNTRY_CODE
+): string | null {
+  const intl = toInternationalPhone(phone, defaultCountryCode);
+  return intl ? `tel:${intl}` : null;
+}
+
+/**
+ * Formats a phone number for clean human-readable display (e.g. +234 808 650 7936).
+ */
+export function formatDisplayPhone(
+  phone?: string | null,
+  defaultCountryCode = DEFAULT_COUNTRY_CODE
+): string | null {
+  const intl = toInternationalPhone(phone, defaultCountryCode);
+  if (!intl) return null;
+
+  const digits = intl.slice(1);
+  if (digits.startsWith('234') && digits.length === 13) {
+    return `+234 ${digits.slice(3, 6)} ${digits.slice(6, 9)} ${digits.slice(9)}`;
+  }
+
+  return normalizePhoneNumber(phone) ?? intl;
 }
 
 export function normalizeEmailAddress(raw?: string | null): string | null {
@@ -107,8 +176,12 @@ export function normalizeSiteUrl(raw?: string | null): string {
  */
 export function getBusinessContactConfig(): BusinessContactConfig {
   const email = normalizeEmailAddress(process.env.BUSINESS_EMAIL);
-  const phone = normalizePhoneNumber(process.env.BUSINESS_PHONE);
-  const whatsapp = normalizeWhatsAppNumber(process.env.BUSINESS_WHATSAPP);
+  const phone = normalizePhoneNumber(
+    process.env.BUSINESS_PHONE ?? process.env.NEXT_PUBLIC_BUSINESS_PHONE
+  );
+  const whatsapp = normalizeWhatsAppNumber(
+    process.env.BUSINESS_WHATSAPP ?? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+  );
   const telegram = normalizeTelegramHandle(process.env.BUSINESS_TELEGRAM);
   const siteUrl = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
@@ -138,7 +211,69 @@ export function buildProductUrl(product: ProductEnquiryContext, baseOrigin?: str
 }
 
 /**
- * Builds structured enquiry payloads and channel links for Email, Phone, WhatsApp, and Telegram.
+ * Generates a friendly general WhatsApp greeting message.
+ */
+export function buildGeneralWhatsAppMessage(businessName: string): string {
+  const name = businessName.trim() || 'BatteryStore';
+  return [
+    `Hello ${name},`,
+    '',
+    'I would like to make an inquiry about your products and power solutions. How can you assist me?',
+    '',
+    'Thank you.',
+  ].join('\n');
+}
+
+/**
+ * Generates a contextual product-specific WhatsApp inquiry message containing
+ * product name, SKU/identifier (when available), product URL, and requests for
+ * current availability, price, warranty, and delivery options.
+ */
+export function buildProductWhatsAppMessage(
+  product: ProductEnquiryContext,
+  businessName: string,
+  productUrl: string,
+  customNote?: string
+): string {
+  const name = businessName.trim() || 'BatteryStore';
+  const sku = product.sku?.trim();
+  const detailLines = [
+    `Product: ${product.name}`,
+    ...(sku ? [`SKU: ${sku}`] : []),
+    `Product link: ${productUrl}`,
+  ];
+  const note = customNote?.trim();
+
+  return [
+    `Hello ${name},`,
+    '',
+    'I am interested in the following product:',
+    '',
+    ...detailLines,
+    '',
+    'Please confirm the current availability, price, warranty and delivery options.',
+    ...(note ? ['', `Additional note: ${note}`] : []),
+    '',
+    'Thank you.',
+  ].join('\n');
+}
+
+/**
+ * Builds a WhatsApp Click-to-Chat link (https://wa.me/PHONE_NUMBER?text=ENCODED_MESSAGE).
+ */
+export function buildWhatsAppLink(
+  whatsappNumber?: string | null,
+  message?: string
+): string | null {
+  const normalized = normalizeWhatsAppNumber(whatsappNumber);
+  if (!normalized) return null;
+  const trimmedMessage = message?.trim();
+  if (!trimmedMessage) return `https://wa.me/${normalized}`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(trimmedMessage)}`;
+}
+
+/**
+ * Builds structured enquiry payloads and channel links for WhatsApp, Phone, Email, and Telegram.
  * Unconfigured channels return null.
  */
 export function buildEnquiryPayloads(
@@ -151,31 +286,33 @@ export function buildEnquiryPayloads(
   const productUrl = buildProductUrl(product, origin);
   const formattedPrice = formatEnquiryPrice(product.price);
   const skuLabel = product.sku?.trim() || 'N/A';
-  const customerMessage =
-    customMessage?.trim() ||
-    `Hello, I would like to enquire about availability, pricing, and ordering options for ${product.name}.`;
+  const trimmedCustom = customMessage?.trim();
 
-  const lines = [
+  const summaryText = buildProductWhatsAppMessage(
+    product,
+    contact.businessName,
+    productUrl,
+    trimmedCustom
+  );
+
+  const emailSubject = `Product Enquiry: ${product.name}${product.sku ? ` (SKU: ${product.sku})` : ''}`;
+  const emailBody = [
     `Product Enquiry: ${product.name}`,
     `SKU: ${skuLabel}`,
     ...(formattedPrice ? [`Listed Price: ${formattedPrice}`] : []),
     `Product URL: ${productUrl}`,
-    `Message: ${customerMessage}`,
-  ];
+    `Message: ${
+      trimmedCustom ||
+      'Please confirm the current availability, price, warranty and delivery options.'
+    }`,
+  ].join('\n');
 
-  const summaryText = lines.join('\n');
-
-  const emailSubject = `Product Enquiry: ${product.name}${product.sku ? ` (SKU: ${product.sku})` : ''}`;
   const emailHref = contact.email
-    ? `mailto:${encodeURIComponent(contact.email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(summaryText)}`
+    ? `mailto:${encodeURIComponent(contact.email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`
     : null;
 
-  const phoneDigitsForTel = contact.phone ? contact.phone.replace(/[^0-9+]/g, '') : null;
-  const phoneHref = phoneDigitsForTel ? `tel:${phoneDigitsForTel}` : null;
-
-  const whatsappHref = contact.whatsapp
-    ? `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(summaryText)}`
-    : null;
+  const phoneHref = buildTelLink(contact.phone);
+  const whatsappHref = buildWhatsAppLink(contact.whatsapp, summaryText);
 
   const telegramHref = contact.telegram
     ? `https://t.me/${contact.telegram}?text=${encodeURIComponent(summaryText)}`

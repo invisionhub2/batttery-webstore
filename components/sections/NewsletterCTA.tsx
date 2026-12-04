@@ -2,16 +2,18 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Mail, MessageCircle, Phone, Send } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
 import { SectionReveal } from '@/components/motion/MotionPrimitives';
+import { WhatsAppButton } from '@/components/contact/WhatsAppButton';
+import { CallButton } from '@/components/contact/CallButton';
+import { buildTelLink } from '@/lib/config/business-contact';
 
 const NewsletterCTA: React.FC = () => {
   const contact = useBusinessContact();
-
-  const hasDirectChannels = Boolean(
-    contact.whatsapp || contact.phone || contact.email || contact.telegram
-  );
+  const hasWhatsApp = Boolean(contact.whatsapp);
+  const hasPhone = Boolean(buildTelLink(contact.phone));
+  const hasDirectChannels = hasWhatsApp || hasPhone;
 
   return (
     <section
@@ -35,55 +37,29 @@ const NewsletterCTA: React.FC = () => {
             Looking for the Right Battery?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
-            Tell us what you need. Our team can help you find a suitable power solution.
+            Chat with us on WhatsApp or call directly. Our team will confirm availability, pricing,
+            warranty, and delivery options.
           </p>
         </SectionReveal>
 
         <SectionReveal delay={0.1}>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
-            {contact.whatsapp && (
-              <a
-                href={`https://wa.me/${contact.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-[#1E293B] px-6 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-[#0F172A] active:scale-[0.975]"
-              >
-                <MessageCircle className="h-4 w-4 text-[#2ECC71] transition-transform duration-150 group-hover:scale-110" />
-                <span>WhatsApp</span>
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-white" />
-              </a>
+            {hasWhatsApp && (
+              <WhatsAppButton
+                label="WhatsApp Us"
+                size="lg"
+                variant="dark"
+                className="h-12 sm:h-[52px] px-7"
+              />
             )}
 
-            {contact.phone && (
-              <a
-                href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
-                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-white px-6 text-sm font-semibold text-[#1E293B] transition-all duration-150 ease-out hover:bg-[#F7FBF7] active:scale-[0.975]"
-              >
-                <Phone className="h-4 w-4 text-[#25A85D] transition-transform duration-150 group-hover:-rotate-6" />
-                <span>Call Us</span>
-              </a>
-            )}
-
-            {contact.email && (
-              <a
-                href={`mailto:${contact.email}`}
-                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-white/15 px-6 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-white/25 active:scale-[0.975]"
-              >
-                <Mail className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5" />
-                <span>Send an Email</span>
-              </a>
-            )}
-
-            {contact.telegram && (
-              <a
-                href={`https://t.me/${contact.telegram}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-white/15 px-6 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-white/25 active:scale-[0.975]"
-              >
-                <Send className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <span>Telegram</span>
-              </a>
+            {hasPhone && (
+              <CallButton
+                label="Call Now"
+                size="lg"
+                variant="surface"
+                className="h-12 sm:h-[52px] px-7"
+              />
             )}
 
             {!hasDirectChannels && (
@@ -103,7 +79,7 @@ const NewsletterCTA: React.FC = () => {
                 href="/contact"
                 className="group inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline decoration-white/40 underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white active:opacity-80"
               >
-                <span>Or open our full enquiry form</span>
+                <span>Visit our contact page</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
               </Link>
             </div>
