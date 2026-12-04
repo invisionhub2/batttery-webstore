@@ -1,76 +1,42 @@
-const colors = {
-  white: '#FFFFFF',
-  border: '#E5E7EB',
-  bgLight: '#F9FAFB',
-};
-
-const shimmerStyle = {
-  background: 'linear-gradient(90deg, #E5E7EB 25%, #F9FAFB 50%, #E5E7EB 75%)',
-  backgroundSize: '200% 100%',
-  animation: 'shimmer 1.5s infinite',
-  borderRadius: '8px',
-} as const;
-
 export function ProductDetailLoadingView() {
   return (
-    <div style={{ backgroundColor: colors.bgLight, minHeight: '100vh' }}>
-      <style>{`@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`}</style>
-      <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-        style={{ paddingTop: '20px', paddingBottom: '56px' }}
-      >
-        <div
-          style={{
-            backgroundColor: colors.white,
-            borderRadius: '16px',
-            border: `1px solid ${colors.border}`,
-            padding: '24px',
-            marginBottom: '32px',
-          }}
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-2" style={{ gap: '40px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ ...shimmerStyle, aspectRatio: '1/1', width: '100%' }} />
-              <div style={{ display: 'flex', gap: '10px' }}>
+    <div className="min-h-screen bg-[#F7FBF7] pb-16">
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <div className="mb-5 h-3.5 w-64 rounded skeleton-shimmer" />
+
+        <div className="mb-8 rounded-2xl border border-[#D8EAD8] bg-white p-5 sm:p-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-3.5 lg:col-span-6">
+              <div className="aspect-square w-full rounded-xl skeleton-shimmer" />
+              <div className="flex gap-2.5">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} style={{ ...shimmerStyle, width: '72px', height: '72px', flexShrink: 0 }} />
+                  <div key={i} className="h-[72px] w-[72px] shrink-0 rounded-lg skeleton-shimmer" />
                 ))}
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ ...shimmerStyle, height: '20px', width: '30%' }} />
-              <div style={{ ...shimmerStyle, height: '36px', width: '90%' }} />
-              <div style={{ ...shimmerStyle, height: '36px', width: '70%' }} />
-              <div style={{ ...shimmerStyle, height: '20px', width: '40%' }} />
-              <div style={{ ...shimmerStyle, height: '40px', width: '50%' }} />
-              <div style={{ ...shimmerStyle, height: '60px', width: '100%' }} />
-              <div style={{ display: 'flex', gap: '12px' }}>
-                <div style={{ ...shimmerStyle, height: '44px', width: '120px' }} />
-                <div style={{ ...shimmerStyle, height: '44px', flex: 1 }} />
-                <div style={{ ...shimmerStyle, height: '44px', width: '44px' }} />
+
+            <div className="space-y-5 lg:col-span-6">
+              <div className="h-3.5 w-48 rounded skeleton-shimmer" />
+              <div className="space-y-2">
+                <div className="h-8 w-11/12 rounded-lg skeleton-shimmer" />
+                <div className="h-8 w-2/3 rounded-lg skeleton-shimmer" />
               </div>
-              <div style={{ ...shimmerStyle, height: '44px', width: '100%' }} />
+              <div className="h-24 w-full rounded-xl skeleton-shimmer" />
+              <div className="h-16 w-full rounded-lg skeleton-shimmer" />
+              <div className="h-56 w-full rounded-xl skeleton-shimmer" />
             </div>
           </div>
         </div>
-        <div
-          style={{
-            backgroundColor: colors.white,
-            borderRadius: '16px',
-            border: `1px solid ${colors.border}`,
-            padding: '24px',
-            marginBottom: '32px',
-          }}
-        >
-          <div style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
-            {[0, 1, 2].map((i) => (
-              <div key={i} style={{ ...shimmerStyle, height: '36px', width: '120px' }} />
-            ))}
+
+        <div className="rounded-2xl border border-[#D8EAD8] bg-white p-5 sm:p-8 space-y-4">
+          <div className="flex gap-6 border-b border-[#E7F0E7] pb-3">
+            <div className="h-4 w-40 rounded skeleton-shimmer" />
+            <div className="h-4 w-24 rounded skeleton-shimmer" />
           </div>
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} style={{ display: 'flex', gap: '16px', marginBottom: '12px' }}>
-              <div style={{ ...shimmerStyle, height: '16px', width: '140px' }} />
-              <div style={{ ...shimmerStyle, height: '16px', flex: 1 }} />
+            <div key={i} className="flex gap-6">
+              <div className="h-4 w-36 rounded skeleton-shimmer" />
+              <div className="h-4 flex-1 rounded skeleton-shimmer" />
             </div>
           ))}
         </div>

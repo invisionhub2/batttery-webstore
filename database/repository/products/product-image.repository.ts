@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { and, asc, eq } from 'drizzle-orm';
-import { db } from '../../client';
+import { getDb } from '../../client';
 import { productImageTable } from '../../schema/product-image.schema';
 import { NewProductImage, ProductImage } from '../../types';
 import { ImageStatus, ProductImageRepository } from './interfaces/product-image.interfaces';
@@ -12,59 +12,69 @@ import {
 } from './errors/product-image.errors';
 import { productRepository } from './product.repository';
 
-// In-memory state store for fallback/testing environments without direct Postgres access
-const inMemoryImages: ProductImage[] = [];
+function isTestFallbackActive(): boolean {
+  return process.env.VITEST === 'true' && !process.env.DATABASE_URL?.trim();
+}
+
+// Strictly isolated unit-test store when running Vitest without DATABASE_URL
+const testOnlyImages: ProductImage[] = [];
+
+function extractPgInfo(e: any): { code?: string; constraint?: string; message: string } {
+  let current = e;
+  let combinedMsg = '';
+  let foundCode: string | undefined;
+  let foundConstraint: string | undefined;
+
+  while (current) {
+    if (current.code) foundCode = current.code;
+    if (current.constraint) foundConstraint = current.constraint;
+    if (current.message) combinedMsg += ' ' + current.message;
+    if (current.detail) combinedMsg += ' ' + current.detail;
+    current = current.cause;
+  }
+
+  return { code: foundCode, constraint: foundConstraint, message: combinedMsg.trim() };
+}
 
 export const productImageRepository: ProductImageRepository = {
   create: async (image: NewProductImage): Promise<ProductImage> => {
-    // 1. If real DATABASE_URL is configured, execute via Drizzle
-    if (process.env.DATABASE_URL) {
+    if (!isTestFallbackActive()) {
+      const db = getDb();
       try {
         const rows = await db.insert(productImageTable).values(image).returning();
         if (rows && rows.length > 0) {
           return rows[0];
         }
+        throw new ProductImageError('Insert returned no rows');
       } catch (err: unknown) {
-        // Handle PostgreSQL error codes (unwrapping nested DrizzleQueryError causes)
-        const extractPgInfo = (e: any): { code?: string; constraint?: string; message: string } => {
-          let current = e;
-          let combinedMsg = '';
-          let foundCode: string | undefined;
-          let foundConstraint: string | undefined;
-
-          while (current) {
-            if (current.code) foundCode = current.code;
-            if (current.constraint) foundConstraint = current.constraint;
-            if (current.message) combinedMsg += ' ' + current.message;
-            if (current.detail) combinedMsg += ' ' + current.detail;
-            current = current.cause;
-          }
-
-          return { code: foundCode, constraint: foundConstraint, message: combinedMsg };
-        };
-
+        if (err instanceof ProductImageError) throw err;
         const { code, constraint, message: msg } = extractPgInfo(err);
 
-        if (code === '23505' || constraint?.includes('is_primary_unique') || (msg && msg.includes('is_primary_unique'))) {
+        if (
+          code === '23505' ||
+          constraint?.includes('is_primary_unique') ||
+          (msg && msg.includes('is_primary_unique'))
+        ) {
           throw new DuplicatePrimaryImageError(image.productId);
         }
         if (code === '23503' || constraint?.includes('fkey') || (msg && msg.includes('foreign key'))) {
           throw new ProductNotFoundError(image.productId);
         }
-        throw new ProductImageError(`Failed to insert product image: ${msg || 'Unknown database error'}`, err);
+        throw new ProductImageError(
+          `Failed to insert product image: ${msg || 'Unknown database error'}`,
+          err
+        );
       }
     }
 
-    // 2. In-memory fallback
-    // Verify foreign key integrity: product must exist
+    // Unit-test-only fallback when Vitest runs without DATABASE_URL
     const matchingProducts = await productRepository.findById(image.productId);
     if (!matchingProducts || matchingProducts.length === 0) {
       throw new ProductNotFoundError(image.productId);
     }
 
-    // Verify duplicate primary image invariant
     if (image.isPrimary) {
-      const existingPrimary = inMemoryImages.find(
+      const existingPrimary = testOnlyImages.find(
         (img) => img.productId === image.productId && img.isPrimary
       );
       if (existingPrimary) {
@@ -88,27 +98,21 @@ export const productImageRepository: ProductImageRepository = {
       updatedAt: new Date(),
     };
 
-    inMemoryImages.push(createdRecord);
+    testOnlyImages.push(createdRecord);
     return createdRecord;
   },
 
   findByProductId: async (productId: string): Promise<ProductImage[]> => {
-    if (process.env.DATABASE_URL) {
-      try {
-        const rows = await db
-          .select()
-          .from(productImageTable)
-          .where(eq(productImageTable.productId, productId))
-          .orderBy(asc(productImageTable.sortOrder), asc(productImageTable.createdAt));
-        if (Array.isArray(rows)) {
-          return rows;
-        }
-      } catch (err) {
-        console.warn('[ProductImageRepository] Database query failed, using in-memory fallback:', err);
-      }
+    if (!isTestFallbackActive()) {
+      const db = getDb();
+      return await db
+        .select()
+        .from(productImageTable)
+        .where(eq(productImageTable.productId, productId))
+        .orderBy(asc(productImageTable.sortOrder), asc(productImageTable.createdAt));
     }
 
-    return inMemoryImages
+    return testOnlyImages
       .filter((img) => img.productId === productId)
       .sort((a, b) => {
         if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
@@ -117,51 +121,39 @@ export const productImageRepository: ProductImageRepository = {
   },
 
   findPrimaryByProductId: async (productId: string): Promise<ProductImage | null> => {
-    if (process.env.DATABASE_URL) {
-      try {
-        const rows = await db
-          .select()
-          .from(productImageTable)
-          .where(
-            and(
-              eq(productImageTable.productId, productId),
-              eq(productImageTable.isPrimary, true)
-            )
+    if (!isTestFallbackActive()) {
+      const db = getDb();
+      const rows = await db
+        .select()
+        .from(productImageTable)
+        .where(
+          and(
+            eq(productImageTable.productId, productId),
+            eq(productImageTable.isPrimary, true)
           )
-          .limit(1);
-        if (Array.isArray(rows) && rows.length > 0) {
-          return rows[0];
-        }
-        return null;
-      } catch (err) {
-        console.warn('[ProductImageRepository] Database query failed, using in-memory fallback:', err);
-      }
+        )
+        .limit(1);
+      return rows[0] ?? null;
     }
 
-    const found = inMemoryImages.find(
-      (img) => img.productId === productId && img.isPrimary
-    );
-    return found ?? null;
+    return testOnlyImages.find((img) => img.productId === productId && img.isPrimary) ?? null;
   },
 
   findAllPrimaryProductIds: async (): Promise<Set<string>> => {
     const ids = new Set<string>();
-    if (process.env.DATABASE_URL) {
-      try {
-        const rows = await db
-          .select({ productId: productImageTable.productId })
-          .from(productImageTable)
-          .where(eq(productImageTable.isPrimary, true));
-        for (const row of rows) {
-          if (row.productId) ids.add(row.productId);
-        }
-        return ids;
-      } catch (err) {
-        console.warn('[ProductImageRepository] Database query failed, using in-memory fallback:', err);
+    if (!isTestFallbackActive()) {
+      const db = getDb();
+      const rows = await db
+        .select({ productId: productImageTable.productId })
+        .from(productImageTable)
+        .where(eq(productImageTable.isPrimary, true));
+      for (const row of rows) {
+        if (row.productId) ids.add(row.productId);
       }
+      return ids;
     }
 
-    for (const img of inMemoryImages) {
+    for (const img of testOnlyImages) {
       if (img.isPrimary && img.productId) {
         ids.add(img.productId);
       }
@@ -170,52 +162,43 @@ export const productImageRepository: ProductImageRepository = {
   },
 
   findByCloudinaryPublicId: async (publicId: string): Promise<ProductImage | null> => {
-    if (process.env.DATABASE_URL) {
-      try {
-        const rows = await db
-          .select()
-          .from(productImageTable)
-          .where(eq(productImageTable.cloudinaryPublicId, publicId))
-          .limit(1);
-        if (Array.isArray(rows) && rows.length > 0) {
-          return rows[0];
-        }
-        return null;
-      } catch (err) {
-        console.warn('[ProductImageRepository] Database query failed, using in-memory fallback:', err);
-      }
+    if (!isTestFallbackActive()) {
+      const db = getDb();
+      const rows = await db
+        .select()
+        .from(productImageTable)
+        .where(eq(productImageTable.cloudinaryPublicId, publicId))
+        .limit(1);
+      return rows[0] ?? null;
     }
 
-    const found = inMemoryImages.find((img) => img.cloudinaryPublicId === publicId);
-    return found ?? null;
+    return testOnlyImages.find((img) => img.cloudinaryPublicId === publicId) ?? null;
   },
 
   existsForProduct: async (productId: string): Promise<boolean> => {
-    if (process.env.DATABASE_URL) {
-      try {
-        const rows = await db
-          .select({ id: productImageTable.id })
-          .from(productImageTable)
-          .where(eq(productImageTable.productId, productId))
-          .limit(1);
-        return Array.isArray(rows) && rows.length > 0;
-      } catch (err) {
-        console.warn('[ProductImageRepository] Database query failed, using in-memory fallback:', err);
-      }
+    if (!isTestFallbackActive()) {
+      const db = getDb();
+      const rows = await db
+        .select({ id: productImageTable.id })
+        .from(productImageTable)
+        .where(eq(productImageTable.productId, productId))
+        .limit(1);
+      return rows.length > 0;
     }
 
-    return inMemoryImages.some((img) => img.productId === productId);
+    return testOnlyImages.some((img) => img.productId === productId);
   },
 
   updateStatus: async (id: string, status: ImageStatus): Promise<ProductImage> => {
-    if (process.env.DATABASE_URL) {
+    if (!isTestFallbackActive()) {
+      const db = getDb();
       try {
         const rows = await db
           .update(productImageTable)
           .set({ status, updatedAt: new Date() })
           .where(eq(productImageTable.id, id))
           .returning();
-        if (Array.isArray(rows) && rows.length > 0) {
+        if (rows.length > 0) {
           return rows[0];
         }
         throw new ProductImageNotFoundError(id);
@@ -225,7 +208,7 @@ export const productImageRepository: ProductImageRepository = {
       }
     }
 
-    const image = inMemoryImages.find((img) => img.id === id);
+    const image = testOnlyImages.find((img) => img.id === id);
     if (!image) {
       throw new ProductImageNotFoundError(id);
     }
@@ -236,21 +219,22 @@ export const productImageRepository: ProductImageRepository = {
   },
 
   delete: async (id: string): Promise<boolean> => {
-    if (process.env.DATABASE_URL) {
+    if (!isTestFallbackActive()) {
+      const db = getDb();
       try {
         const rows = await db
           .delete(productImageTable)
           .where(eq(productImageTable.id, id))
           .returning({ id: productImageTable.id });
-        return Array.isArray(rows) && rows.length > 0;
+        return rows.length > 0;
       } catch (err) {
         throw new ProductImageError(`Failed to delete product image with id "${id}"`, err);
       }
     }
 
-    const index = inMemoryImages.findIndex((img) => img.id === id);
+    const index = testOnlyImages.findIndex((img) => img.id === id);
     if (index !== -1) {
-      inMemoryImages.splice(index, 1);
+      testOnlyImages.splice(index, 1);
       return true;
     }
     return false;

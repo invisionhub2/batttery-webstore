@@ -1,11 +1,7 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { ProductCard } from '@/components/product';
 import { Product } from '@/database/types';
-
-const colors = {
-  primary: '#CC0000',
-  secondary: '#0D1B2A',
-};
 
 type RelatedProductsSectionProps = {
   products: Product[];
@@ -18,49 +14,23 @@ export function RelatedProductsSection({ products }: RelatedProductsSectionProps
 
   return (
     <section>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          gap: '12px',
-          marginBottom: '20px',
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: 900, color: colors.secondary, margin: 0 }}>
-            You May Also Like
+          <p className="text-xs font-semibold text-[#25A85D]">Similar Hardware</p>
+          <h2 className="mt-1 text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">
+            Related catalogue items
           </h2>
-          <div
-            style={{
-              width: '36px',
-              height: '3px',
-              backgroundColor: colors.primary,
-              borderRadius: '2px',
-              marginTop: '6px',
-            }}
-          />
         </div>
         <Link
           href="/products"
-          style={{
-            fontSize: '13px',
-            fontWeight: 700,
-            color: colors.primary,
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            whiteSpace: 'nowrap',
-            lineHeight: 1.2,
-            paddingBottom: '2px',
-          }}
+          className="group inline-flex items-center gap-1 text-xs font-semibold text-[#1E293B] transition-colors hover:text-[#25A85D] whitespace-nowrap"
         >
-          View all →
+          <span>View all</span>
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" style={{ gap: '16px' }}>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

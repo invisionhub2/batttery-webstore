@@ -1,49 +1,23 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { contactSchema, contactDefaultValues, type ContactFormData } from '@/schemas/contactSchema';
-
-const colors = {
-  primary: '#CC0000',
-  primaryHover: '#A30000',
-  secondary: '#0D1B2A',
-  white: '#FFFFFF',
-  border: '#E5E7EB',
-  textMuted: '#6B7280',
-  error: '#EF4444',
-  successBg: '#F0FDF4',
-  successBorder: '#BBF7D0',
-};
+import { useSearchParams } from 'next/navigation';
+import { CheckCircle2 } from 'lucide-react';
+import {
+  contactSchema,
+  contactDefaultValues,
+  type ContactFormData,
+} from '@/schemas/contactSchema';
 
 const subjects = [
+  { value: 'product', label: 'Product Enquiry & Quotation' },
   { value: 'general', label: 'General Inquiry' },
-  { value: 'order', label: 'Order Support' },
-  { value: 'installation', label: 'Installation Request' },
-  { value: 'warranty', label: 'Warranty Claim' },
+  { value: 'installation', label: 'Installation / Technical Support' },
+  { value: 'warranty', label: 'Warranty Support' },
   { value: 'partnership', label: 'Partnership / Trade Account' },
 ];
-
-const inputStyle = (hasError: boolean): React.CSSProperties => ({
-  width: '100%',
-  padding: '10px 12px',
-  fontSize: '13px',
-  border: `1px solid ${hasError ? colors.error : colors.border}`,
-  borderRadius: '8px',
-  color: colors.secondary,
-  outline: 'none',
-  backgroundColor: colors.white,
-  boxSizing: 'border-box',
-});
-
-const labelStyle: React.CSSProperties = {
-  fontSize: '12px',
-  fontWeight: 600,
-  color: colors.secondary,
-  display: 'block',
-  marginBottom: '6px',
-};
 
 const Field = ({
   label,
@@ -57,188 +31,183 @@ const Field = ({
   children: React.ReactNode;
 }) => (
   <div>
-    <label style={labelStyle}>
+    <label className="mb-1.5 block text-xs font-semibold text-[#111827]">
       {label}
-      {required && <span style={{ color: colors.primary, marginLeft: '3px' }}>*</span>}
+      {required && <span className="ml-1 text-[#25A85D]">*</span>}
     </label>
     {children}
-    {error && <p style={{ fontSize: '11px', color: colors.error, margin: '4px 0 0 0' }}>{error}</p>}
+    {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
   </div>
 );
 
 const ContactForm: React.FC = () => {
-  const [submitted, setSubmitted] = useState(false);
+  const searchParams = useSearchParams();
+  const productParam = searchParams?.get('product') || '';
+  const skuParam = searchParams?.get('sku') || '';
+  const urlParam = searchParams?.get('url') || '';
+
+  const [status, setStatus] = useState<{
+    type: 'idle' | 'success' | 'error';
+    message?: string;
+    fallbackMailto?: string | null;
+  }>({ type: 'idle' });
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isValid, isSubmitting },
+    setValue,
+    formState: { errors, isSubmitting },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: contactDefaultValues,
     mode: 'onBlur',
   });
 
-  const onSubmit = handleSubmit(async () => {
-    // Simulate API call — replace with real endpoint in Week 5
-    await new Promise((res) => setTimeout(res, 1500));
-    setSubmitted(true);
-    reset();
-    setTimeout(() => setSubmitted(false), 5000);
+  useEffect(() => {
+    if (productParam) {
+      setValue('subject', 'product');
+      const lines = [
+        `Product Enquiry: ${productParam}`,
+        skuParam ? `SKU: ${skuParam}` : null,
+        urlParam ? `Product URL: ${urlParam}` : null,
+        'Please provide availability, pricing, and ordering options.',
+      ].filter(Boolean);
+      setValue('message', lines.join('\n'), { shouldValidate: true });
+    }
+  }, [productParam, skuParam, urlParam, setValue]);
+
+  const onSubmit = handleSubmit(async (data) => {
+    setStatus({ type: 'idle' });
+    try {
+      const response = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...data,
+          productName: productParam || undefined,
+          productSku: skuParam || undefined,
+          productUrl: urlParam || undefined,
+        }),
+      });
+
+      const result = (await response.json()) as {
+        sent?: boolean;
+        error?: string;
+        fallbackMailto?: string | null;
+      };
+
+      if (!response.ok || !result.sent) {
+        setStatus({
+          type: 'error',
+          message:
+            result.error ||
+            'Could not send enquiry automatically. Please use direct contact channels.',
+          fallbackMailto: result.fallbackMailto ?? null,
+        });
+        return;
+      }
+
+      setStatus({
+        type: 'success',
+        message: 'Enquiry sent successfully. Our sales desk will respond shortly.',
+      });
+      reset(contactDefaultValues);
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Network error submitting enquiry.',
+      });
+    }
   });
 
+  const inputClass = (hasError: boolean) =>
+    `w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#111827] bg-[#F7FBF7] placeholder:text-[#6B7280] transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2ECC71]/20 ${
+      hasError ? 'border-red-500' : 'border-[#D8EAD8] focus:border-[#25A85D]'
+    }`;
+
   return (
-    <div
-      style={{
-        backgroundColor: colors.white,
-        borderRadius: '12px',
-        border: `1px solid ${colors.border}`,
-        padding: '24px',
-      }}
-    >
-      <h2
-        style={{ fontSize: '18px', fontWeight: 800, color: colors.secondary, margin: '0 0 4px 0' }}
-      >
-        Send Us a Message
-      </h2>
-      <p style={{ fontSize: '13px', color: colors.textMuted, margin: '0 0 20px 0' }}>
-        We will get back to you within 24 hours.
+    <div className="rounded-xl border border-[#D8EAD8] bg-white p-6 sm:p-7">
+      <h2 className="text-lg font-bold tracking-tight text-[#111827]">Send Us a Product Enquiry</h2>
+      <p className="mt-1 mb-6 text-sm text-[#6B7280]">
+        Ask about pricing, technical specs, availability, or bulk orders without creating an account.
       </p>
 
-      {submitted && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            padding: '12px 14px',
-            backgroundColor: colors.successBg,
-            border: `1px solid ${colors.successBorder}`,
-            borderRadius: '8px',
-            marginBottom: '16px',
-          }}
-        >
-          <svg width="18" height="18" fill="none" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10" fill={colors.primary} />
-            <path
-              d="M8 12l3 3 5-5"
-              stroke={colors.white}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#15803D', margin: 0 }}>
-            Message sent successfully! We will be in touch soon.
-          </p>
+      {status.type === 'success' && (
+        <div className="mb-5 flex items-center gap-2.5 rounded-lg border border-[#BDECCB] bg-[#EAF8EF] p-3.5 text-sm font-medium text-[#1B8247]">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{status.message}</span>
         </div>
       )}
 
-      <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {status.type === 'error' && (
+        <div className="mb-5 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-medium">{status.message}</p>
+          {status.fallbackMailto && (
+            <a
+              href={status.fallbackMailto}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#25A85D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247]"
+            >
+              Open in Your Email App Instead →
+            </a>
+          )}
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <Field label="Full Name" error={errors.name?.message} required>
           <input
             {...register('name')}
             type="text"
-            placeholder="John Doe"
-            style={inputStyle(!!errors.name)}
+            placeholder="Your full name"
+            className={inputClass(!!errors.name)}
           />
         </Field>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Email Address" error={errors.email?.message} required>
             <input
               {...register('email')}
               type="email"
-              placeholder="john@example.com"
-              style={inputStyle(!!errors.email)}
+              placeholder="you@example.com"
+              className={inputClass(!!errors.email)}
             />
           </Field>
           <Field label="Phone Number" error={errors.phone?.message} required>
             <input
               {...register('phone')}
               type="tel"
-              placeholder="08012345678"
-              style={inputStyle(!!errors.phone)}
+              placeholder="+234 800 000 0000"
+              className={inputClass(!!errors.phone)}
             />
           </Field>
         </div>
 
         <Field label="Subject" error={errors.subject?.message} required>
-          <div style={{ position: 'relative' }}>
-            <select
-              {...register('subject')}
-              style={{
-                ...inputStyle(!!errors.subject),
-                appearance: 'none',
-                paddingRight: '32px',
-                cursor: 'pointer',
-              }}
-            >
-              {subjects.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <span
-              style={{
-                position: 'absolute',
-                right: '10px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                pointerEvents: 'none',
-                color: colors.textMuted,
-              }}
-            >
-              <svg
-                width="12"
-                height="12"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                viewBox="0 0 24 24"
-              >
-                <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </div>
+          <select {...register('subject')} className={inputClass(!!errors.subject)}>
+            {subjects.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
         </Field>
 
-        <Field label="Message" error={errors.message?.message} required>
+        <Field label="Enquiry Message" error={errors.message?.message} required>
           <textarea
             {...register('message')}
-            placeholder="How can we help you?"
+            placeholder="Include product name, SKU, required quantity, or technical question..."
             rows={5}
-            style={{
-              ...inputStyle(!!errors.message),
-              resize: 'vertical',
-              minHeight: '120px',
-              fontFamily: 'inherit',
-            }}
+            className={`${inputClass(!!errors.message)} min-h-[124px] resize-y`}
           />
         </Field>
 
         <button
           type="submit"
-          disabled={!isValid || isSubmitting}
-          style={{
-            width: '100%',
-            padding: '13px',
-            borderRadius: '8px',
-            border: 'none',
-            backgroundColor: !isValid || isSubmitting ? '#9CA3AF' : colors.primary,
-            color: colors.white,
-            fontSize: '14px',
-            fontWeight: 700,
-            cursor: !isValid || isSubmitting ? 'not-allowed' : 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-          }}
+          disabled={isSubmitting}
+          className="mt-1 h-12 w-full rounded-lg bg-[#25A85D] text-sm font-semibold text-white transition-colors hover:bg-[#1B8247] disabled:bg-slate-400 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99]"
         >
-          {isSubmitting ? 'Sending...' : 'Send Message'}
+          {isSubmitting ? 'Sending Enquiry...' : 'Submit Enquiry'}
         </button>
       </form>
     </div>

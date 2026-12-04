@@ -4,24 +4,39 @@ import { SearchProviderError } from '../errors';
 export class SerpSearchProvider implements ImageSearchProvider {
   readonly name = 'SerpSearch';
 
-  constructor(
-    private readonly apiKey: string = process.env.SERP_API_KEY ?? process.env.SERPER_API_KEY ?? ''
-  ) {}
+  constructor(private readonly explicitApiKey?: string) {}
+
+  private resolveApiKey(): string {
+    return (
+      this.explicitApiKey?.trim() ||
+      process.env.SERPAPI_API_KEY?.trim() ||
+      process.env.SERP_API_KEY?.trim() ||
+      process.env.SERPER_API_KEY?.trim() ||
+      ''
+    );
+  }
 
   async search(query: string, options?: ImageSearchOptions): Promise<ImageCandidate[]> {
-    if (!this.apiKey) {
-      throw new SearchProviderError(this.name, 'SERP API Key is not configured.');
+    const apiKey = this.resolveApiKey();
+    if (!apiKey) {
+      throw new SearchProviderError(
+        this.name,
+        'SERPAPI_API_KEY is not configured in environment variables.'
+      );
     }
 
-    const isSerpApiKey = this.apiKey.length === 64 || Boolean(process.env.SERP_API_KEY);
+    const useSerperDev =
+      Boolean(process.env.SERPER_API_KEY?.trim()) &&
+      !process.env.SERPAPI_API_KEY?.trim() &&
+      !process.env.SERP_API_KEY?.trim() &&
+      apiKey.length !== 64;
 
-    // 1. If key is SerpApi (serpapi.com)
-    if (isSerpApiKey) {
+    if (!useSerperDev) {
       try {
         const serpApiUrl = new URL('https://serpapi.com/search.json');
         serpApiUrl.searchParams.set('engine', 'google_images');
         serpApiUrl.searchParams.set('q', query);
-        serpApiUrl.searchParams.set('api_key', this.apiKey);
+        serpApiUrl.searchParams.set('api_key', apiKey);
         serpApiUrl.searchParams.set('num', String(options?.limit ?? 5));
 
         const response = await fetch(serpApiUrl.toString(), {
@@ -46,8 +61,7 @@ export class SerpSearchProvider implements ImageSearchProvider {
         };
 
         if (data.error && !data.images_results) {
-          console.warn(`[SerpSearch] SerpApi note for query "${query}": ${data.error}`);
-          return [];
+          throw new Error(`SerpApi error: ${data.error}`);
         }
 
         if (data.images_results && data.images_results.length > 0) {
@@ -73,12 +87,11 @@ export class SerpSearchProvider implements ImageSearchProvider {
       }
     }
 
-    // 2. Otherwise google.serper.dev
     try {
       const response = await fetch('https://google.serper.dev/images', {
         method: 'POST',
         headers: {
-          'X-API-KEY': this.apiKey,
+          'X-API-KEY': apiKey,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({

@@ -7,8 +7,6 @@ export const DEFAULT_FILTERS = {
   subcategories: [] as string[],
   series: [] as string[],
   brands: [] as string[],
-  priceMin: 0,
-  priceMax: 1000000,
   rating: null,
   inStockOnly: false,
 };

@@ -1,13 +1,5 @@
 import React from 'react';
 
-// ============================================
-// BRAND COLORS — change these to update theme
-// ============================================
-const colors = {
-  base: '#E5E7EB',
-  shine: '#F9FAFB',
-};
-
 interface SkeletonProps {
   width?: string | number;
   height?: string | number;
@@ -15,12 +7,12 @@ interface SkeletonProps {
   className?: string;
 }
 
-const roundedMap = {
-  none: '0px',
-  sm: '4px',
-  md: '8px',
-  lg: '16px',
-  full: '9999px',
+const roundedClassMap = {
+  none: 'rounded-none',
+  sm: 'rounded',
+  md: 'rounded-lg',
+  lg: 'rounded-xl',
+  full: 'rounded-full',
 };
 
 const Skeleton: React.FC<SkeletonProps> = ({
@@ -29,36 +21,31 @@ const Skeleton: React.FC<SkeletonProps> = ({
   rounded = 'md',
   className = '',
 }) => (
-  <>
-    <div
-      className={className}
-      style={{
-        width,
-        height,
-        borderRadius: roundedMap[rounded],
-        background: `linear-gradient(90deg, ${colors.base} 25%, ${colors.shine} 50%, ${colors.base} 75%)`,
-        backgroundSize: '200% 100%',
-        animation: 'javal-shimmer 1.5s infinite',
-        flexShrink: 0,
-      }}
-    />
-    <style>{`
-      @keyframes javal-shimmer {
-        0% { background-position: 200% 0; }
-        100% { background-position: -200% 0; }
-      }
-    `}</style>
-  </>
+  <div
+    aria-hidden="true"
+    className={`skeleton-shimmer shrink-0 ${roundedClassMap[rounded]} ${className}`}
+    style={{ width, height }}
+  />
 );
 
 export const ProductCardSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <div className={`flex flex-col gap-3 ${className}`}>
-    <Skeleton height="200px" rounded="md" />
-    <Skeleton height="14px" width="80%" rounded="sm" />
-    <Skeleton height="12px" width="50%" rounded="sm" />
-    <div className="flex items-center gap-2">
-      <Skeleton height="20px" width="60px" rounded="sm" />
-      <Skeleton height="20px" width="80px" rounded="sm" />
+  <div
+    className={`flex flex-col overflow-hidden rounded-xl border border-[#D8EAD8] bg-white ${className}`}
+  >
+    <div className="aspect-[4/3] w-full skeleton-shimmer" />
+    <div className="flex flex-col gap-3 p-5">
+      <div className="h-3 w-1/2 rounded skeleton-shimmer" />
+      <div className="space-y-1.5">
+        <div className="h-4 w-full rounded skeleton-shimmer" />
+        <div className="h-4 w-3/4 rounded skeleton-shimmer" />
+      </div>
+      <div className="mt-2 border-t border-[#E7F0E7] pt-3 space-y-2.5">
+        <div className="flex justify-between">
+          <div className="h-3 w-16 rounded skeleton-shimmer" />
+          <div className="h-3 w-20 rounded skeleton-shimmer" />
+        </div>
+        <div className="h-11 w-full rounded-lg skeleton-shimmer" />
+      </div>
     </div>
   </div>
 );
@@ -75,22 +62,30 @@ export const TextSkeleton: React.FC<{ lines?: number; className?: string }> = ({
 );
 
 export const CategoryCardSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <div className={`flex flex-col gap-2 ${className}`}>
-    <Skeleton height="160px" rounded="lg" />
-    <Skeleton height="16px" width="60%" rounded="sm" />
+  <div
+    className={`flex flex-col overflow-hidden rounded-xl border border-[#D8EAD8] bg-white ${className}`}
+  >
+    <div className="aspect-[16/10] w-full skeleton-shimmer" />
+    <div className="space-y-2 p-5">
+      <div className="h-4 w-2/3 rounded skeleton-shimmer" />
+      <div className="h-3 w-full rounded skeleton-shimmer" />
+    </div>
   </div>
 );
 
 export const PageSkeleton: React.FC = () => (
-  <div className="w-full max-w-7xl mx-auto px-4 py-8 flex flex-col gap-8">
-    <Skeleton height="48px" width="40%" rounded="md" />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+  <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="space-y-2">
+      <div className="h-8 w-72 rounded-lg skeleton-shimmer" />
+      <div className="h-4 w-48 rounded skeleton-shimmer" />
+    </div>
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 4 }).map((_, i) => (
         <CategoryCardSkeleton key={i} />
       ))}
     </div>
-    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-      {Array.from({ length: 5 }).map((_, i) => (
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {Array.from({ length: 8 }).map((_, i) => (
         <ProductCardSkeleton key={i} />
       ))}
     </div>

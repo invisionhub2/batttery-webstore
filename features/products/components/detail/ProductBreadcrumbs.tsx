@@ -1,10 +1,5 @@
-import { Product } from '@/database/types';
 import Link from 'next/link';
-
-const colors = {
-  secondary: '#0D1B2A',
-  textMuted: '#6B7280',
-};
+import { Product } from '@/database/types';
 
 type ProductBreadcrumbsProps = {
   product: Product;
@@ -16,36 +11,27 @@ export function ProductBreadcrumbs({ product }: ProductBreadcrumbsProps) {
 
   return (
     <nav
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '6px',
-        fontSize: '12px',
-        color: colors.textMuted,
-        marginBottom: '20px',
-      }}
+      aria-label="Breadcrumb"
+      className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#6B7280]"
     >
-      <Link href="/" style={{ color: colors.textMuted, textDecoration: 'none' }}>
+      <Link href="/" className="transition-colors hover:text-[#25A85D]">
         Home
       </Link>
-      <span>/</span>
-      <Link href="/products" style={{ color: colors.textMuted, textDecoration: 'none' }}>
-        Products
+      <span aria-hidden="true">/</span>
+      <Link href="/products" className="transition-colors hover:text-[#25A85D]">
+        Catalogue
       </Link>
-      <span>/</span>
+      <span aria-hidden="true">/</span>
       <Link
-        href={`/products?category=${category}`}
-        style={{
-          color: colors.textMuted,
-          textDecoration: 'none',
-          textTransform: 'capitalize',
-        }}
+        href={`/products?category=${encodeURIComponent(category)}`}
+        className="capitalize transition-colors hover:text-[#25A85D]"
       >
         {category.replace(/-/g, ' ')}
       </Link>
-      <span>/</span>
-      <span style={{ color: colors.secondary, fontWeight: 600 }}>{productName}</span>
+      <span aria-hidden="true">/</span>
+      <span className="truncate font-semibold text-[#111827] max-w-[240px] sm:max-w-md">
+        {productName}
+      </span>
     </nav>
   );
 }

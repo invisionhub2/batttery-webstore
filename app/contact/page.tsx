@@ -1,75 +1,49 @@
-'use client';
-
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import ContactForm from '@/components/contact/ContactForm';
 import BusinessInfo from '@/components/contact/BusinessInfo';
 import WhatsAppCTA from '@/components/contact/WhatsAppCTA';
 
-const colors = {
-  primary: '#CC0000',
-  secondary: '#0D1B2A',
-  white: '#FFFFFF',
-  border: '#E5E7EB',
-  bgLight: '#F9FAFB',
-  textMuted: '#6B7280',
-};
+export const dynamic = 'force-dynamic';
 
 export default function ContactPage() {
   return (
-    <div style={{ backgroundColor: colors.bgLight, minHeight: '100vh' }}>
-      <div style={{ backgroundColor: colors.secondary, padding: '48px 0' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style={{ textAlign: 'center' }}>
-          <h1
-            style={{
-              fontSize: 'clamp(28px, 4vw, 40px)',
-              fontWeight: 900,
-              color: colors.white,
-              margin: '0 0 10px 0',
-            }}
-          >
-            Get in Touch
+    <div className="min-h-screen bg-[#F7FBF7]">
+      <div className="border-b border-slate-700/60 bg-[#1E293B] py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <p className="text-xs font-semibold text-[#6BE89F]">Direct Sales &amp; Technical Desk</p>
+          <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Product &amp; Sales Enquiries
           </h1>
-          <p
-            style={{
-              fontSize: '14px',
-              color: '#94A3B8',
-              margin: 0,
-              maxWidth: '480px',
-              marginLeft: 'auto',
-              marginRight: 'auto',
-            }}
-          >
-            Have a question about our products or need help with an order? We are here to help.
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
+            Enquire directly about product availability, wholesale pricing, technical datasheets,
+            or project quotations—no account required.
           </p>
         </div>
       </div>
 
-      <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-        style={{ paddingTop: '24px', paddingBottom: '56px' }}
-      >
-        <nav
-          style={{
-            display: 'flex',
-            gap: '6px',
-            fontSize: '12px',
-            color: colors.textMuted,
-            marginBottom: '24px',
-          }}
-        >
-          <Link href="/" style={{ color: colors.textMuted, textDecoration: 'none' }}>
+      <div className="mx-auto max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-[#6B7280]">
+          <Link href="/" className="transition-colors hover:text-[#25A85D]">
             Home
           </Link>
-          <span>/</span>
-          <span style={{ color: colors.secondary, fontWeight: 600 }}>Contact</span>
+          <span aria-hidden="true">/</span>
+          <span className="font-semibold text-[#111827]">Enquire</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3" style={{ gap: '24px' }}>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <ContactForm />
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-[#D8EAD8] bg-white p-6 text-sm text-[#6B7280]">
+                  Loading enquiry form...
+                </div>
+              }
+            >
+              <ContactForm />
+            </Suspense>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="flex flex-col gap-5">
             <WhatsAppCTA />
             <BusinessInfo />
           </div>

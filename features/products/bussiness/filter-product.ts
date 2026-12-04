@@ -44,13 +44,5 @@ export function filterProducts(products: Product[], filters: FilterState) {
     result = result.filter((product) => product.stockStatus !== 'Out of Stock');
   }
 
-  // 6. Price range
-  const min = filters.priceMin ?? 0;
-  const max = filters.priceMax ?? 1000000;
-  result = result.filter((product) => {
-    const price = Number(product.price ?? 0);
-    return price >= min && price <= max;
-  });
-
   return result;
 }

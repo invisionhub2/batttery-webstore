@@ -21,9 +21,32 @@ function normalizeSlug(value: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+function parseImageUrls(value: unknown): string[] {
+  const raw = toString(value);
+  if (!raw) return [];
+
+  if (raw.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .map((item) => String(item ?? '').trim())
+          .filter((item) => /^https?:\/\//i.test(item) || item.startsWith('/'));
+      }
+    } catch {
+      // Fall through to delimiter parsing
+    }
+  }
+
+  return raw
+    .split(/[\n,;]+/)
+    .map((item) => item.trim())
+    .filter((item) => /^https?:\/\//i.test(item) || item.startsWith('/'));
+}
+
 export function transformRow(row: ExcelProduct): Product {
   const sku = toString(row.SKU);
-  const slug = normalizeSlug(toString(row['Slug (URL)']));
+  const slug = normalizeSlug(toString(row['Slug (URL)'] || row['Product Name'] || sku));
 
   return {
     id: sku || slug,
@@ -38,7 +61,7 @@ export function transformRow(row: ExcelProduct): Product {
     maxPrice: toNumber(row['Max Price (₦)']),
     pricePoints: toNumber(row['Price Points']) || 1,
     shortDescription: toString(row['Short Description']),
-    stockStatus: row['Stock Status'] === 'In Stock' ? 'In Stock' : 'Out of Stock',
-    images: [],
+    stockStatus: row['Stock Status'] === 'Out of Stock' ? 'Out of Stock' : 'Out of Stock' === toString(row['Stock Status']) ? 'Out of Stock' : 'In Stock',
+    images: parseImageUrls(row['Image URLs']),
   };
 }

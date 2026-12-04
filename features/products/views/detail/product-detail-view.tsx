@@ -5,12 +5,6 @@ import { ProductBreadcrumbs } from '@/features/products/components/detail/Produc
 import { RelatedProductsSection } from '@/features/products/components/detail/RelatedProductsSection';
 import { Product } from '@/database/types';
 
-const colors = {
-  white: '#FFFFFF',
-  border: '#E5E7EB',
-  bgLight: '#F9FAFB',
-};
-
 type ProductDetailViewProps = {
   product: Product;
   relatedProducts: Product[];
@@ -27,42 +21,55 @@ export function ProductDetailView({ product, relatedProducts }: ProductDetailVie
     }
   })();
 
+  const isOutOfStock = product.stockStatus === 'Out of Stock';
+
   return (
-    <div style={{ backgroundColor: colors.bgLight, minHeight: '100vh' }}>
-      <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-        style={{ paddingTop: '20px', paddingBottom: '56px' }}
-      >
+    <div className="min-h-screen bg-[#F7FBF7] pb-24 lg:pb-16">
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         <ProductBreadcrumbs product={product} />
 
-        <div
-          style={{
-            backgroundColor: colors.white,
-            borderRadius: '16px',
-            border: `1px solid ${colors.border}`,
-            padding: '24px',
-            marginBottom: '32px',
-          }}
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-2" style={{ gap: '40px' }}>
-            <ProductGallery productName={product.name ?? 'Product'} images={galleryImages} />
-            <ProductDetails product={product} />
+        {/* Main split product panel: sticky gallery left, contiguous enquiry details right */}
+        <section className="mb-8 rounded-2xl border border-[#D8EAD8] bg-white p-5 sm:p-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6 lg:sticky lg:top-24 lg:self-start">
+              <ProductGallery productName={product.name ?? 'Product'} images={galleryImages} />
+            </div>
+            <div className="lg:col-span-6">
+              <ProductDetails product={product} />
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div
-          style={{
-            backgroundColor: colors.white,
-            borderRadius: '16px',
-            border: `1px solid ${colors.border}`,
-            padding: '24px',
-            marginBottom: '32px',
-          }}
-        >
+        {/* Specifications & Overview */}
+        <section className="mb-12 rounded-2xl border border-[#D8EAD8] bg-white p-5 sm:p-8">
           <SpecificationsTable product={product} />
-        </div>
+        </section>
 
+        {/* Related Products */}
         <RelatedProductsSection products={relatedProducts} />
+      </div>
+
+      {/* Subtle, non-obstructive mobile enquiry action bar (compact height <= 60px) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D8EAD8] bg-white/95 backdrop-blur-md px-4 py-2.5 shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.12)] lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-[#111827]">{product.name}</p>
+            <p
+              className={`text-[11px] font-medium ${
+                isOutOfStock ? 'text-red-600' : 'text-[#1B8247]'
+              }`}
+            >
+              {product.stockStatus ?? 'In Stock'}
+              {product.sku ? ` · ${product.sku}` : ''}
+            </p>
+          </div>
+          <a
+            href="#product-enquiry-panel"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#25A85D] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] whitespace-nowrap"
+          >
+            Enquire Now
+          </a>
+        </div>
       </div>
     </div>
   );

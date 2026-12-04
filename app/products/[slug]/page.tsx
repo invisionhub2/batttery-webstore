@@ -3,6 +3,8 @@ import { fetchProductById, fetchProducts } from '@/features/products/actions/get
 import { getRelatedProducts } from '@/features/products/bussiness/get-related-products';
 import { ProductDetailErrorView, ProductDetailView } from '@/features/products/views/detail';
 
+export const dynamic = 'force-dynamic';
+
 type ProductDetailPageProps = {
   params: Promise<{
     slug: string;

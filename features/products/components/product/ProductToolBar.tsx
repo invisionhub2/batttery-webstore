@@ -1,17 +1,8 @@
-import React from 'react';
-import { ProductCardSkeleton } from '@/components/ui';
+'use client';
 
-const colors = {
-  primary: '#CC0000',
-  secondary: '#0D1B2A',
-  white: '#FFFFFF',
-  border: '#E5E7EB',
-  bgLight: '#F9FAFB',
-  textMuted: '#6B7280',
-  error: '#EF4444',
-  errorBg: '#FEF2F2',
-  errorBorder: '#FECACA',
-};
+import React from 'react';
+import { LayoutGrid, List, SearchX } from 'lucide-react';
+import { ProductCardSkeleton } from '@/components/ui';
 
 export const GridListArrangement = ({
   view,
@@ -22,60 +13,36 @@ export const GridListArrangement = ({
 }) => {
   return (
     <div
-      className="flex"
-      style={{
-        border: `1px solid ${colors.border}`,
-        borderRadius: '8px',
-        overflow: 'hidden',
-      }}
+      role="group"
+      aria-label="Layout view"
+      className="inline-flex items-center overflow-hidden rounded-lg border border-[#D8EAD8] bg-[#F7FBF7] p-0.5"
     >
-      {(['grid', 'list'] as const).map((v) => (
-        <button
-          key={v}
-          onClick={() => setView(v)}
-          aria-label={`${v} view`}
-          style={{
-            width: '34px',
-            height: '34px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: view === v ? colors.primary : colors.white,
-            color: view === v ? colors.white : colors.textMuted,
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          {v === 'grid' ? (
-            <svg
-              width="14"
-              height="14"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-            </svg>
-          ) : (
-            <svg
-              width="14"
-              height="14"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          )}
-        </button>
-      ))}
+      <button
+        type="button"
+        onClick={() => setView('grid')}
+        aria-label="Grid view"
+        aria-pressed={view === 'grid'}
+        className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+          view === 'grid'
+            ? 'bg-[#1E293B] text-white'
+            : 'text-[#6B7280] hover:text-[#111827]'
+        }`}
+      >
+        <LayoutGrid className="h-4 w-4" strokeWidth={1.8} />
+      </button>
+      <button
+        type="button"
+        onClick={() => setView('list')}
+        aria-label="List view"
+        aria-pressed={view === 'list'}
+        className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+          view === 'list'
+            ? 'bg-[#1E293B] text-white'
+            : 'text-[#6B7280] hover:text-[#111827]'
+        }`}
+      >
+        <List className="h-4 w-4" strokeWidth={1.8} />
+      </button>
     </div>
   );
 };
@@ -87,14 +54,8 @@ interface IProductSkeletonProps {
 export const ProductSkeleton = ({ loading }: IProductSkeletonProps) => {
   if (!loading) return null;
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-        gap: '16px',
-      }}
-    >
-      {Array.from({ length: 12 }).map((_, i) => (
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 9 }).map((_, i) => (
         <ProductCardSkeleton key={i} />
       ))}
     </div>
@@ -109,66 +70,23 @@ export const ProductNotFound = ({
   onReset?: () => void;
 }) => {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: '64px 24px',
-        textAlign: 'center',
-        backgroundColor: colors.white,
-        borderRadius: '12px',
-        border: `1px dashed ${colors.border}`,
-        width: '100%',
-        margin: '20px 0',
-      }}
-    >
-      <div
-        style={{
-          width: '56px',
-          height: '56px',
-          borderRadius: '50%',
-          backgroundColor: '#F3F4F6',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: '16px',
-        }}
-      >
-        <svg width="28" height="28" fill="none" stroke={colors.textMuted} strokeWidth="1.8" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          <line x1="8" y1="11" x2="14" y2="11" />
-        </svg>
+    <div className="my-4 flex w-full flex-col items-center rounded-xl border border-dashed border-[#BDD8BD] bg-white px-6 py-16 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#D8EAD8] bg-[#F4FAF3] text-[#25A85D]">
+        <SearchX className="h-6 w-6" strokeWidth={1.7} />
       </div>
-      <h3
-        style={{
-          fontSize: '18px',
-          fontWeight: 800,
-          color: colors.secondary,
-          margin: '0 0 8px 0',
-        }}
-      >
-        {(error as string) || 'No products found'}
+      <h3 className="text-lg font-bold text-[#111827]">
+        {typeof error === 'string' && error ? error : 'No matching products found'}
       </h3>
-      <p style={{ fontSize: '14px', color: colors.textMuted, margin: '0 0 20px 0', maxWidth: '360px' }}>
-        We couldn&apos;t find any electrical supplies matching your active search or filters.
+      <p className="mt-1.5 max-w-sm text-sm text-[#6B7280]">
+        Try broadening your search terms or clearing one or more active catalogue filters.
       </p>
       {onReset && (
         <button
+          type="button"
           onClick={onReset}
-          style={{
-            padding: '10px 20px',
-            backgroundColor: colors.primary,
-            color: colors.white,
-            fontSize: '13px',
-            fontWeight: 700,
-            borderRadius: '8px',
-            border: 'none',
-            cursor: 'pointer',
-          }}
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-[#25A85D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] cursor-pointer"
         >
-          Clear Filters & Show All
+          Clear Filters &amp; Show All
         </button>
       )}
     </div>

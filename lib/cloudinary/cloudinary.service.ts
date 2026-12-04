@@ -3,16 +3,57 @@ import { CloudinaryError } from './errorHandling';
 import { ICloudinaryInterface } from './interface';
 import { CloudinaryDeleteResult, CloudinaryUploadInput, CloudinaryUploadResult } from './types';
 
-const isCloudinaryNotFoundError = (error: string) => error === 'Not Found';
+function ensureCloudinaryConfigured(): void {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    throw new CloudinaryError(
+      'Cloudinary credentials are not configured (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET).'
+    );
+  }
+
+  cloudinary.config({
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret,
+  });
+}
+
+export function isCloudinaryConfigured(): boolean {
+  return Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME?.trim() &&
+      process.env.CLOUDINARY_API_KEY?.trim() &&
+      process.env.CLOUDINARY_API_SECRET?.trim()
+  );
+}
 
 export class CloudinaryService implements ICloudinaryInterface {
+  getOptimizedUrl(
+    publicId: string,
+    options: { width?: number; height?: number; crop?: string } = {}
+  ): string {
+    ensureCloudinaryConfigured();
+    return cloudinary.url(publicId, {
+      secure: true,
+      fetch_format: 'auto',
+      quality: 'auto',
+      width: options.width,
+      height: options.height,
+      crop: options.crop ?? (options.width || options.height ? 'limit' : undefined),
+    });
+  }
+
   async upload(input: CloudinaryUploadInput): Promise<CloudinaryUploadResult> {
+    ensureCloudinaryConfigured();
     try {
       if (typeof input.file === 'string') {
         const result = await cloudinary.uploader.upload(input.file, {
           folder: input.folder,
           public_id: input.publicId,
           overwrite: input.overwrite,
+          transformation: [{ fetch_format: 'auto', quality: 'auto' }],
         });
 
         return {
@@ -32,6 +73,7 @@ export class CloudinaryService implements ICloudinaryInterface {
             folder: input.folder,
             public_id: input.publicId,
             overwrite: input.overwrite,
+            transformation: [{ fetch_format: 'auto', quality: 'auto' }],
           },
           (error, result) => {
             if (error) {
@@ -39,7 +81,7 @@ export class CloudinaryService implements ICloudinaryInterface {
               return;
             }
             if (!result) {
-              reject(new Error('Cloudinary returned no upload Result'));
+              reject(new Error('Cloudinary returned no upload result'));
               return;
             }
             resolve({
@@ -56,10 +98,12 @@ export class CloudinaryService implements ICloudinaryInterface {
         uploadStream.end(input.file);
       });
     } catch (error: unknown) {
-      throw new CloudinaryError('Failed to upload Url', error);
+      throw new CloudinaryError('Failed to upload image to Cloudinary', error);
     }
   }
+
   async delete(publicId: string): Promise<CloudinaryDeleteResult> {
+    ensureCloudinaryConfigured();
     try {
       const result = await cloudinary.uploader.destroy(publicId, {
         resource_type: 'image',
@@ -72,21 +116,22 @@ export class CloudinaryService implements ICloudinaryInterface {
         deleted: result.result === 'ok',
       };
     } catch (error: unknown) {
-      throw new CloudinaryError(`Failed to Delete cloudinary asset with ${publicId}`, error);
+      throw new CloudinaryError(`Failed to delete Cloudinary asset ${publicId}`, error);
     }
   }
+
   async exist(publicId: string): Promise<boolean> {
+    ensureCloudinaryConfigured();
     try {
       await cloudinary.api.resource(publicId, {
         resource_type: 'image',
         type: 'upload',
       });
       return true;
-    } catch (error: unknown) {
+    } catch {
       return false;
     }
   }
 }
 
 export const cloudinaryService = new CloudinaryService();
-

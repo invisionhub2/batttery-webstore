@@ -7,8 +7,6 @@ export type ProductFilter = FilterState;
 
 export type SortOption =
     | 'popular'
-    | 'price-asc'
-    | 'price-desc'
     | 'rating'
     | 'newest'
     | 'name-asc';

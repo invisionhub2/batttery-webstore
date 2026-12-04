@@ -1,132 +1,71 @@
 import React from 'react';
 import Link from 'next/link';
-import { mockBlogPosts } from '@/lib/mock-data';
+import { ArrowRight } from 'lucide-react';
 
-const colors = {
-  primary: '#CC0000',
-  secondary: '#0D1B2A',
-  white: '#FFFFFF',
-  textMuted: '#94A3B8',
-  cardBg: '#1E3448',
-};
+const guides = [
+  {
+    id: 'guide-1',
+    category: 'Circuit Protection',
+    title: 'Selecting the Right MCCB & Distribution Board Capacity',
+    excerpt:
+      'Match breaking capacity, pole count, and enclosure IP ratings to commercial and residential installations.',
+    href: '/products?category=MCCB%20%26%20Protection',
+  },
+  {
+    id: 'guide-2',
+    category: 'Wiring Accessories',
+    title: 'Modular Switches, Sockets & Cover Plate Compatibility',
+    excerpt:
+      'Browse switches, sockets, dimmers, and mounting boxes across standard architectural finishes.',
+    href: '/products?category=Switches',
+  },
+  {
+    id: 'guide-3',
+    category: 'Power Backup',
+    title: 'Sizing Lithium Battery Banks for Inverter Systems',
+    excerpt:
+      'Estimate daily watt-hours and inverter surge load before requesting a formal equipment quote.',
+    href: '/#battery-calculator',
+  },
+];
 
 const BlogSection: React.FC = () => (
-  <section style={{ backgroundColor: colors.secondary, paddingTop: '48px', paddingBottom: '48px' }}>
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center justify-between mb-6">
+  <section className="border-t border-slate-700/60 bg-[#1E293B] py-16">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 style={{ fontSize: '22px', fontWeight: 900, color: colors.white, margin: 0 }}>
-            From Our Blog
+          <p className="text-xs font-semibold text-[#6BE89F]">Specification Library</p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-white">
+            Technical reference guides
           </h2>
-          <div
-            style={{
-              width: '40px',
-              height: '3px',
-              backgroundColor: colors.primary,
-              borderRadius: '2px',
-              marginTop: '6px',
-            }}
-          />
         </div>
         <Link
-          href="/blog"
-          style={{
-            color: colors.primary,
-            fontSize: '13px',
-            fontWeight: 600,
-            textDecoration: 'none',
-          }}
+          href="/products"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#6BE89F] hover:text-white transition-colors"
         >
-          View All Posts →
+          <span>Browse catalogue</span>
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
         </Link>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {mockBlogPosts.map((post) => (
-          <div
-            key={post.id}
-            className="flex flex-col rounded-xl overflow-hidden"
-            style={{ backgroundColor: colors.cardBg }}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {guides.map((guide) => (
+          <Link
+            key={guide.id}
+            href={guide.href}
+            className="group flex flex-col justify-between gap-3 rounded-xl border border-slate-700/80 bg-[#0F172A]/70 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2ECC71]"
           >
-            {/* Image */}
-            <div
-              style={{ height: '160px', backgroundColor: colors.secondary, position: 'relative' }}
-            >
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '12px',
-                  left: '12px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  backgroundColor: colors.primary,
-                  color: colors.white,
-                  padding: '3px 8px',
-                  borderRadius: '4px',
-                }}
-              >
-                {post.category}
-              </span>
-              <div className="w-full h-full flex items-center justify-center">
-                <svg width="36" height="36" fill="none" viewBox="0 0 24 24">
-                  <rect
-                    x="3"
-                    y="3"
-                    width="18"
-                    height="18"
-                    rx="2"
-                    stroke={colors.cardBg}
-                    strokeWidth="1.5"
-                  />
-                  <circle cx="8.5" cy="8.5" r="1.5" stroke={colors.textMuted} strokeWidth="1.5" />
-                  <path
-                    d="M21 15l-5-5L5 21"
-                    stroke={colors.textMuted}
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
+            <div>
+              <span className="text-xs font-semibold text-[#6BE89F]">{guide.category}</span>
+              <h3 className="mt-2 text-base font-semibold leading-snug text-white group-hover:text-[#6BE89F] transition-colors">
+                {guide.title}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">{guide.excerpt}</p>
             </div>
-            {/* Content */}
-            <div className="flex flex-col gap-3 flex-1" style={{ padding: '16px' }}>
-              <div className="flex items-center gap-2">
-                <span style={{ fontSize: '11px', color: colors.textMuted }}>{post.date}</span>
-                <span style={{ color: colors.textMuted }}>·</span>
-                <span style={{ fontSize: '11px', color: colors.primary }}>{post.readTime}</span>
-              </div>
-              <Link href={`/blog/${post.slug}`} style={{ textDecoration: 'none' }}>
-                <h3
-                  style={{
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    color: colors.white,
-                    lineHeight: 1.4,
-                    margin: 0,
-                  }}
-                >
-                  {post.title}
-                </h3>
-              </Link>
-              <p
-                style={{ fontSize: '12px', color: colors.textMuted, lineHeight: 1.6, margin: 0 }}
-                className="line-clamp-2"
-              >
-                {post.excerpt}
-              </p>
-              <Link
-                href={`/blog/${post.slug}`}
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  color: colors.primary,
-                  textDecoration: 'none',
-                  marginTop: 'auto',
-                }}
-              >
-                Read More →
-              </Link>
-            </div>
-          </div>
+            <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-white group-hover:text-[#2ECC71] transition-colors">
+              <span>Explore section</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </span>
+          </Link>
         ))}
       </div>
     </div>

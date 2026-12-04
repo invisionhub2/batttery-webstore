@@ -5,8 +5,8 @@ import { NewProduct } from '@/database/types';
 async function main() {
   const importResult = await importProducts();
 
-  if (importResult.invalidProducts.length < 0) {
-    console.warn('Some rows were invalid and will not be seeded:');
+  if (importResult.invalidProducts.length > 0) {
+    console.warn('Some rows were invalid and will not be imported:');
     console.warn(
       importResult.invalidProducts.map(({ row, errors }) => ({
         row,
@@ -16,15 +16,17 @@ async function main() {
   }
 
   if (importResult.validProducts.length === 0) {
-    console.log('No valid products found to seed.');
+    console.log('No valid products found to import.');
     return;
   }
 
-  await productRepository.seedProduct(
+  const summary = await productRepository.upsertProducts(
     importResult.validProducts as unknown as NewProduct[]
   );
 
-  console.log(`Successfully seeded ${importResult.validProducts.length} products to database.`);
+  console.log(
+    `Excel import complete: ${summary.created} created, ${summary.updated} updated, ${summary.skipped} skipped.`
+  );
   process.exit(0);
 }
 

@@ -1,140 +1,114 @@
 'use client';
 
-import React, { useState } from 'react';
-
-const colors = {
-  primary: '#CC0000',
-  primaryHover: '#16A34A',
-  secondary: '#0D1B2A',
-  white: '#FFFFFF',
-  textMuted: '#94A3B8',
-};
+import React from 'react';
+import Link from 'next/link';
+import { ArrowRight, Mail, MessageCircle, Phone, Send } from 'lucide-react';
+import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
+import { SectionReveal } from '@/components/motion/MotionPrimitives';
 
 const NewsletterCTA: React.FC = () => {
-  const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const contact = useBusinessContact();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 1200);
-  };
+  const hasDirectChannels = Boolean(
+    contact.whatsapp || contact.phone || contact.email || contact.telegram
+  );
 
   return (
-    <section style={{ backgroundColor: '#111F2E', paddingTop: '64px', paddingBottom: '64px' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          className="flex flex-col items-center text-center gap-5"
-          style={{ maxWidth: '560px', margin: '0 auto' }}
-        >
-          <span
-            style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              backgroundColor: 'rgba(34,197,94,0.12)',
-              color: colors.primary,
-              padding: '4px 12px',
-              borderRadius: '999px',
-            }}
-          >
-            Stay Updated
-          </span>
-          <h2
-            style={{
-              fontSize: 'clamp(1.8rem, 4vw, 2.5rem)',
-              fontWeight: 900,
-              color: colors.white,
-              lineHeight: 1.15,
-              margin: 0,
-            }}
-          >
-            Join the <span style={{ color: colors.primary }}>Javal Community</span>
-          </h2>
-          <p style={{ fontSize: '14px', color: colors.textMuted, lineHeight: 1.7, margin: 0 }}>
-            Get exclusive deals, new product alerts, and expert electrical tips delivered straight
-            to your inbox.
+    <section
+      id="enquire"
+      aria-labelledby="contact-cta-heading"
+      className="bg-[#25A85D] py-20 text-white sm:py-28 scroll-mt-24"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 80% 90% at 50% 0%, #2ECC71 0%, #25A85D 62%, #1E9150 100%)',
+      }}
+    >
+      <div className="mx-auto max-w-4xl px-5 text-center sm:px-6 lg:px-8">
+        <SectionReveal>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/85">
+            Direct Product Enquiry
           </p>
+          <h2
+            id="contact-cta-heading"
+            className="mt-3 text-balance text-3xl font-bold tracking-[-0.025em] text-white sm:text-5xl"
+          >
+            Looking for the Right Battery?
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+            Tell us what you need. Our team can help you find a suitable power solution.
+          </p>
+        </SectionReveal>
 
-          {submitted ? (
-            <div className="flex flex-col items-center gap-3">
-              <div
-                className="w-14 h-14 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: 'rgba(34,197,94,0.12)' }}
+        <SectionReveal delay={0.1}>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+            {contact.whatsapp && (
+              <a
+                href={`https://wa.me/${contact.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-[#1E293B] px-6 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-[#0F172A] active:scale-[0.975]"
               >
-                <svg width="28" height="28" fill="none" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" fill={colors.primary} />
-                  <path
-                    d="M8 12l3 3 5-5"
-                    stroke={colors.white}
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <p style={{ fontWeight: 700, color: colors.white, fontSize: '16px', margin: 0 }}>
-                You are in! Welcome to the community.
-              </p>
-              <p style={{ fontSize: '13px', color: colors.textMuted, margin: 0 }}>
-                Check your inbox for a confirmation email.
-              </p>
+                <MessageCircle className="h-4 w-4 text-[#2ECC71] transition-transform duration-150 group-hover:scale-110" />
+                <span>WhatsApp</span>
+                <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-white" />
+              </a>
+            )}
+
+            {contact.phone && (
+              <a
+                href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
+                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-white px-6 text-sm font-semibold text-[#1E293B] transition-all duration-150 ease-out hover:bg-[#F7FBF7] active:scale-[0.975]"
+              >
+                <Phone className="h-4 w-4 text-[#25A85D] transition-transform duration-150 group-hover:-rotate-6" />
+                <span>Call Us</span>
+              </a>
+            )}
+
+            {contact.email && (
+              <a
+                href={`mailto:${contact.email}`}
+                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-white/15 px-6 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-white/25 active:scale-[0.975]"
+              >
+                <Mail className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5" />
+                <span>Send an Email</span>
+              </a>
+            )}
+
+            {contact.telegram && (
+              <a
+                href={`https://t.me/${contact.telegram}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg bg-white/15 px-6 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-white/25 active:scale-[0.975]"
+              >
+                <Send className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span>Telegram</span>
+              </a>
+            )}
+
+            {!hasDirectChannels && (
+              <Link
+                href="/contact"
+                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2 rounded-lg bg-[#1E293B] px-7 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-[#0F172A] active:scale-[0.975]"
+              >
+                <span>Talk to Our Team</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+              </Link>
+            )}
+          </div>
+
+          {hasDirectChannels && (
+            <div className="mt-7">
+              <Link
+                href="/contact"
+                className="group inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline decoration-white/40 underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white active:opacity-80"
+              >
+                <span>Or open our full enquiry form</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
+              </Link>
             </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="flex flex-col sm:flex-row gap-3 w-full"
-              style={{ maxWidth: '440px' }}
-            >
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email address"
-                required
-                style={{
-                  flex: 1,
-                  padding: '12px 16px',
-                  borderRadius: '8px',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  backgroundColor: 'rgba(255,255,255,0.07)',
-                  color: colors.white,
-                  fontSize: '14px',
-                  outline: 'none',
-                }}
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  backgroundColor: loading ? colors.primaryHover : colors.primary,
-                  color: colors.white,
-                  fontWeight: 700,
-                  fontSize: '14px',
-                  border: 'none',
-                  cursor: loading ? 'not-allowed' : 'pointer',
-                  flexShrink: 0,
-                  transition: 'background-color 0.2s',
-                }}
-              >
-                {loading ? 'Subscribing...' : 'Subscribe'}
-              </button>
-            </form>
           )}
-          {!submitted && (
-            <p style={{ fontSize: '12px', color: colors.textMuted, margin: 0 }}>
-              No spam. Unsubscribe anytime.
-            </p>
-          )}
-        </div>
+        </SectionReveal>
       </div>
     </section>
   );

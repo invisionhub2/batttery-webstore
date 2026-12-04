@@ -3,18 +3,16 @@
 import React from 'react';
 
 const colors = {
-  primary: '#CC0000',
-  secondary: '#0D1B2A',
+  primary: '#25A85D',
+  secondary: '#1E293B',
   white: '#FFFFFF',
-  border: '#E5E7EB',
+  border: '#D8EAD8',
   textMuted: '#6B7280',
 };
 
 export const SORT_OPTIONS = [
   { label: 'Most Popular', value: 'popular' },
   { label: 'Newest First', value: 'newest' },
-  { label: 'Price: Low to High', value: 'price-asc' },
-  { label: 'Price: High to Low', value: 'price-desc' },
   { label: 'Top Rated', value: 'rating' },
   { label: 'Name: A to Z', value: 'name-asc' },
 ];

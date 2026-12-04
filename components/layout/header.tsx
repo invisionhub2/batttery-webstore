@@ -1,243 +1,584 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useCartStore } from '@/store/cartStore';
-import { useUIStore } from '@/store/uiStore';
-import CartDrawer from '@/components/cart/CartDrawer';
 import Image from 'next/image';
+import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react';
+import { useBusinessContact } from '@/components/providers/BusinessContactProvider';
+import { EASE_OUT_EXPO, TRANSITION_DRAWER } from '@/components/motion/MotionPrimitives';
+import { LandingScrollRoadmap } from '@/components/motion/LandingScrollRoadmap';
 
-const navLinks = [
-  { label: 'All Products', href: '/products' },
-  { label: 'Batteries & Acc', href: '/products?category=Accessories' },
-  { label: 'Inverters & Solar', href: '/products?category=Switches' },
-  { label: 'Protection & MCCB', href: '/products?category=MCCB%20%26%20Protection' },
-  { label: 'Sockets & Panels', href: '/products?category=Sockets' },
-  { label: 'Power Calculator', href: '/#battery-calculator' },
+interface SearchSuggestion {
+  id: string;
+  name: string;
+  sku: string | null;
+  category: string | null;
+  brand: string | null;
+  stockStatus: string;
+  image: string | null;
+}
+
+export interface HeaderCategoryItem {
+  name: string;
+  count: number;
+}
+
+const DEFAULT_CATEGORIES: HeaderCategoryItem[] = [
+  { name: 'Accessories', count: 0 },
+  { name: 'Switches', count: 0 },
+  { name: 'MCCB & Protection', count: 0 },
+  { name: 'Distribution Boards', count: 0 },
+  { name: 'Sockets', count: 0 },
+  { name: 'Data Accessories', count: 0 },
+  { name: 'Floor Sockets', count: 0 },
+  { name: 'Isolators', count: 0 },
 ];
 
-export const Header: React.FC = () => {
+const navLinks = [
+  { label: 'Brands', href: '/#brands' },
+  { label: 'Battery Guide', href: '/#power-solutions' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
+
+export const Header: React.FC<{ categories?: HeaderCategoryItem[] }> = ({ categories }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hasMounted, setHasMounted] = useState(false);
   const [search, setSearch] = useState('');
-  const pathname = usePathname();
+  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
+  const [totalMatches, setTotalMatches] = useState(0);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const categoriesRef = useRef<HTMLDivElement>(null);
+
   const router = useRouter();
+  const pathname = usePathname();
+  const contact = useBusinessContact();
 
-  const items = useCartStore((state) => state.items);
-  const cartItemCount = (items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
-  const { openCartDrawer } = useUIStore();
+  const realCategories = categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
 
+  // Compact translucent header on scroll
   useEffect(() => {
-    void Promise.resolve().then(() => setHasMounted(true));
-
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
-
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Close menus on outside click / Escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setCategoriesOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(e.target as Node)
+      ) {
+        setSearchOpen(false);
+      }
+      if (categoriesRef.current && !categoriesRef.current.contains(e.target as Node)) {
+        setCategoriesOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, []);
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
+  // Focus search input when expanded
+  useEffect(() => {
+    if (searchOpen) {
+      const id = setTimeout(() => searchInputRef.current?.focus(), 60);
+      return () => clearTimeout(id);
+    }
+  }, [searchOpen]);
+
+  // Debounced live PostgreSQL product suggestions
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (!searchOpen || trimmed.length < 2) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoadingSuggestions(true);
+      try {
+        const res = await fetch(
+          `/api/products/suggest?q=${encodeURIComponent(trimmed)}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        setSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
+        setTotalMatches(typeof data.total === 'number' ? data.total : 0);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          setSuggestions([]);
+          setTotalMatches(0);
+        }
+      } finally {
+        setLoadingSuggestions(false);
+      }
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, searchOpen]);
+
+  const handleSearchChange = (val: string) => {
+    setSearch(val);
+    if (val.trim().length < 2) {
+      setSuggestions([]);
+      setTotalMatches(0);
+      setLoadingSuggestions(false);
+    }
+  };
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (search.trim()) {
-      router.push(`/products?search=${encodeURIComponent(search.trim())}`);
-      setMobileOpen(false);
-    }
+    const q = search.trim();
+    setSearchOpen(false);
+    setMobileOpen(false);
+    router.push(q ? `/products?search=${encodeURIComponent(q)}` : '/products');
   };
 
   return (
     <>
-      {/* Announcement Bar */}
-      <div className="bg-[#CC0000] text-white py-2 px-4 text-xs font-semibold tracking-wide">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
-            <span>2-YEAR DIRECT WARRANTY · 100% CAPACITY TESTED LI-ION &amp; POWER SYSTEMS</span>
-          </div>
-          <div className="hidden md:flex items-center gap-4 text-white/90">
-            <span>Free Delivery on qualifying orders</span>
-            <span aria-hidden="true">·</span>
-            <span>Tel: +234 800-BATTERY</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Navbar: Top Bar Contract (Brand - Nav Links - Actions) */}
       <header
-        className={`sticky top-0 z-40 bg-white border-b border-slate-200 transition-shadow duration-200 ${
-          scrolled ? 'shadow-md shadow-slate-900/5' : ''
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+          scrolled
+            ? 'bg-white/95 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(15,23,42,0.12)]'
+            : 'bg-white'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-6 h-18">
-            {/* Zone 1: Brand */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div
+            className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${
+              scrolled ? 'h-16' : 'h-20'
+            }`}
+          >
+            {/* Left: Mobile Trigger + Brand Logo */}
             <div className="flex items-center gap-3 shrink-0">
               <button
+                type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 -ml-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
-                aria-label="Open mobile navigation menu"
+                className="inline-flex h-10 w-10 -ml-2 items-center justify-center rounded-lg text-[#1E293B] transition-colors hover:bg-[#F4FAF3] lg:hidden cursor-pointer"
+                aria-label="Open navigation menu"
+                aria-expanded={mobileOpen}
               >
-                <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-                </svg>
+                <Menu className="h-5 w-5" strokeWidth={1.8} />
               </button>
 
-              <Link href="/" className="flex items-center gap-2.5">
+              <Link
+                href="/"
+                className="flex items-center shrink-0 whitespace-nowrap focus-visible:rounded-md"
+                aria-label={`${contact.businessName} home`}
+              >
                 <Image
                   src="/images/logo.png"
-                  alt="Battery Store &amp; Electrical"
-                  width={140}
-                  height={42}
-                  className="h-10 w-auto object-contain"
+                  alt={contact.businessName}
+                  width={136}
+                  height={40}
+                  className={`w-auto object-contain transition-all duration-300 ${
+                    scrolled ? 'h-8' : 'h-9'
+                  }`}
                   priority
                 />
               </Link>
             </div>
 
-            {/* Zone 2: Navigation Links (Desktop) */}
-            <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+            {/* Center: Clean Editorial Navigation */}
+            <nav
+              aria-label="Primary navigation"
+              className="hidden lg:flex items-center gap-6 xl:gap-7 text-[14px] font-medium text-[#1E293B]/80"
+            >
+              <Link
+                href="/"
+                className={`relative py-2 transition-colors whitespace-nowrap hover:text-[#111827] ${
+                  pathname === '/' ? 'text-[#111827] font-semibold' : ''
+                }`}
+              >
+                Home
+                {pathname === '/' && (
+                  <motion.span
+                    layoutId="header-nav-indicator"
+                    transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                    className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#2ECC71]"
+                  />
+                )}
+              </Link>
+
+              {/* Shop Batteries Dropdown (Real DB Categories) */}
+              <div
+                ref={categoriesRef}
+                className="relative"
+                onMouseEnter={() => setCategoriesOpen(true)}
+                onMouseLeave={() => setCategoriesOpen(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setCategoriesOpen((prev) => !prev)}
+                  aria-expanded={categoriesOpen}
+                  aria-haspopup="true"
+                  className={`relative inline-flex items-center gap-1 py-2 transition-colors whitespace-nowrap cursor-pointer hover:text-[#111827] ${
+                    pathname?.startsWith('/products') ? 'text-[#111827] font-semibold' : ''
+                  }`}
+                >
+                  <span>Shop Batteries</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-[#6B7280] transition-transform duration-200 ${
+                      categoriesOpen ? 'rotate-180 text-[#25A85D]' : ''
+                    }`}
+                  />
+                  {pathname?.startsWith('/products') && (
+                    <motion.span
+                      layoutId="header-nav-indicator"
+                      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#2ECC71]"
+                    />
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {categoriesOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                      className="absolute left-1/2 top-full pt-3 -translate-x-1/2 w-[520px] z-50"
+                    >
+                      <div className="rounded-xl bg-white p-6 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.18)] ring-1 ring-[#1E293B]/6">
+                        <div className="mb-4 flex items-center justify-between">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
+                            Product Categories
+                          </span>
+                          <Link
+                            href="/products"
+                            onClick={() => setCategoriesOpen(false)}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#25A85D] hover:text-[#1B8247] transition-colors"
+                          >
+                            <span>View all products</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                          {realCategories.map((cat) => (
+                            <Link
+                              key={cat.name}
+                              href={`/products?category=${encodeURIComponent(cat.name)}`}
+                              onClick={() => setCategoriesOpen(false)}
+                              className="group flex items-center justify-between rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F7FBF7]"
+                            >
+                              <span className="text-sm font-medium text-[#111827] transition-colors group-hover:text-[#25A85D]">
+                                {cat.name}
+                              </span>
+                              {cat.count > 0 && (
+                                <span className="font-mono text-[11px] text-[#6B7280] tabular-nums">
+                                  {cat.count.toLocaleString()}
+                                </span>
+                              )}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const active =
+                  link.href === '/about'
+                    ? pathname === '/about'
+                    : link.href === '/contact'
+                      ? pathname === '/contact'
+                      : false;
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
-                    className={`transition-colors py-1 relative ${
-                      isActive
-                        ? 'text-[#CC0000] font-bold'
-                        : 'hover:text-[#CC0000] text-slate-700'
+                    className={`relative py-2 transition-colors whitespace-nowrap hover:text-[#111827] ${
+                      active ? 'text-[#111827] font-semibold' : ''
                     }`}
                   >
                     {link.label}
-                    {isActive && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#CC0000] rounded-full" />
+                    {active && (
+                      <motion.span
+                        layoutId="header-nav-indicator"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#2ECC71]"
+                      />
                     )}
                   </Link>
                 );
               })}
             </nav>
 
-            {/* Zone 3: Search & Actions */}
-            <div className="flex items-center gap-3 shrink-0">
-              {/* Search Bar */}
-              <form onSubmit={handleSearchSubmit} className="hidden sm:flex items-center relative w-48 lg:w-64">
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search batteries, MCCB..."
-                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-8 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-red-500 focus:bg-white"
-                />
+            {/* Right: Search + Talk to Us CTA (Zero Cart / Checkout) */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <div ref={searchContainerRef} className="relative">
                 <button
-                  type="submit"
-                  aria-label="Submit search"
-                  className="absolute right-2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  type="button"
+                  onClick={() => setSearchOpen((prev) => !prev)}
+                  aria-label="Search products"
+                  aria-expanded={searchOpen}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#1E293B] transition-colors hover:bg-[#F4FAF3] hover:text-[#25A85D] cursor-pointer"
                 >
-                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-                  </svg>
+                  {searchOpen ? <X className="h-[18px] w-[18px]" /> : <Search className="h-[18px] w-[18px]" />}
                 </button>
-              </form>
 
-              {/* Cart Drawer Trigger */}
-              <button
-                onClick={openCartDrawer}
-                aria-label="View shopping cart"
-                className="relative flex items-center justify-center p-2.5 rounded-lg border border-slate-200 text-slate-800 hover:bg-slate-50 hover:border-slate-300 transition-colors cursor-pointer"
+                <AnimatePresence>
+                  {searchOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                      className="fixed inset-x-4 top-[72px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[400px] z-50 rounded-xl bg-white p-4 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.2)] ring-1 ring-[#1E293B]/8"
+                    >
+                      <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+                        <div className="relative flex-1">
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+                          <input
+                            ref={searchInputRef}
+                            type="text"
+                            value={search}
+                            onChange={(e) => handleSearchChange(e.target.value)}
+                            placeholder="Search by product, SKU, or brand..."
+                            aria-label="Search catalogue"
+                            className="h-10 w-full rounded-lg bg-[#F7FBF7] pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#6B7280] ring-1 ring-[#D8EAD8] focus:bg-white focus:ring-[#2ECC71] focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          className="h-10 rounded-lg bg-[#1E293B] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0F172A] cursor-pointer"
+                        >
+                          Search
+                        </button>
+                      </form>
+
+                      {search.trim().length >= 2 && (
+                        <div className="mt-3 pt-3 border-t border-[#F1F5F9]">
+                          {loadingSuggestions ? (
+                            <p className="py-3 text-center text-xs text-[#6B7280]">
+                              Searching live catalogue...
+                            </p>
+                          ) : suggestions.length > 0 ? (
+                            <>
+                              <ul className="space-y-1 max-h-64 overflow-y-auto">
+                                {suggestions.map((item) => (
+                                  <li key={item.id}>
+                                    <Link
+                                      href={`/products/${item.id}`}
+                                      onClick={() => setSearchOpen(false)}
+                                      className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#F7FBF7]"
+                                    >
+                                      <div className="min-w-0">
+                                        <p className="truncate text-xs font-medium text-[#111827]">
+                                          {item.name}
+                                        </p>
+                                        <p className="mt-0.5 truncate text-[11px] text-[#6B7280]">
+                                          {[item.category, item.sku].filter(Boolean).join(' · ')}
+                                        </p>
+                                      </div>
+                                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                              {totalMatches > suggestions.length && (
+                                <button
+                                  type="button"
+                                  onClick={handleSearchSubmit}
+                                  className="mt-2 w-full rounded-lg bg-[#F4FAF3] py-2 text-xs font-semibold text-[#25A85D] hover:bg-[#EAF8EF] transition-colors cursor-pointer"
+                                >
+                                  View all {totalMatches.toLocaleString()} results
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <p className="py-3 text-center text-xs text-[#6B7280]">
+                              No matching products found.
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <Link
+                href="/contact"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#2ECC71] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-[#0F172A] transition-all duration-150 hover:bg-[#25A85D] hover:text-white whitespace-nowrap active:scale-[0.975]"
               >
-                <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" strokeLinecap="round" strokeLinejoin="round" />
-                  <line x1="3" y1="6" x2="21" y2="6" strokeLinecap="round" />
-                  <path d="M16 10a4 4 0 01-8 0" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-
-                {hasMounted && cartItemCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-[#CC0000] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-xs">
-                    {cartItemCount > 99 ? '99+' : cartItemCount}
-                  </span>
-                )}
-              </button>
+                Talk to Us
+              </Link>
             </div>
           </div>
         </div>
+
+        <LandingScrollRoadmap active={pathname === '/'} scrolled={scrolled} />
       </header>
 
-      {/* Mobile Drawer Menu */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+      {/* Slide-in Mobile Navigation Panel */}
+      <AnimatePresence>
+        {mobileOpen && (
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative w-full max-w-xs bg-white h-full shadow-2xl flex flex-col z-10 p-5 overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
-              <Image
-                src="/images/logo.png"
-                alt="Battery Store"
-                width={120}
-                height={36}
-                className="h-8 w-auto object-contain"
-              />
-              <button
-                onClick={() => setMobileOpen(false)}
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer"
-                aria-label="Close menu"
-              >
-                <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
-                </svg>
-              </button>
-            </div>
+            className="fixed inset-0 z-50 flex lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-[#0F172A]/50 backdrop-blur-xs"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
 
-            {/* Mobile Search */}
-            <form onSubmit={handleSearchSubmit} className="mt-4 flex items-center relative">
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search products..."
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg pl-3 pr-8 py-2.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-red-500"
-              />
-              <button
-                type="submit"
-                aria-label="Submit search"
-                className="absolute right-2 text-slate-500"
-              >
-                <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-                </svg>
-              </button>
-            </form>
-
-            {/* Mobile Links */}
-            <nav className="mt-6 flex flex-col divide-y divide-slate-100">
-              {navLinks.map((link) => (
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={TRANSITION_DRAWER}
+              className="relative z-10 flex h-full w-full max-w-sm flex-col bg-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-6 py-5">
                 <Link
-                  key={link.label}
-                  href={link.href}
+                  href="/"
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 text-sm font-semibold text-slate-800 hover:text-[#CC0000] transition-colors"
+                  className="flex items-center"
                 >
-                  {link.label}
+                  <Image
+                    src="/images/logo.png"
+                    alt={contact.businessName}
+                    width={120}
+                    height={36}
+                    className="h-8 w-auto object-contain"
+                  />
                 </Link>
-              ))}
-            </nav>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#F7FBF7] hover:text-[#111827] cursor-pointer"
+                  aria-label="Close navigation menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
 
-            <div className="mt-auto pt-6 border-t border-slate-200 text-xs text-slate-500">
-              <p className="font-semibold text-slate-700">Battery Store &amp; Electrical</p>
-              <p className="mt-1">Mon - Sat: 8:00 AM - 6:00 PM</p>
-              <p>Certified Sales &amp; Technical Support</p>
-            </div>
+              {/* Prominent Mobile Search */}
+              <div className="px-6 pb-5">
+                <form onSubmit={handleSearchSubmit} className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder="Search products or SKU..."
+                    aria-label="Search products"
+                    className="h-12 w-full rounded-lg bg-[#F7FBF7] pl-10 pr-4 text-sm text-[#111827] placeholder:text-[#6B7280] ring-1 ring-[#D8EAD8] focus:bg-white focus:ring-[#2ECC71] focus:outline-none"
+                  />
+                </form>
+              </div>
+
+              <nav className="flex-1 overflow-y-auto px-6 pb-6 space-y-6">
+                <div className="flex flex-col space-y-1">
+                  {[
+                    { label: 'Home', href: '/' },
+                    { label: 'Shop Batteries', href: '/products' },
+                    { label: 'Brands', href: '/#brands' },
+                    { label: 'Battery Guide', href: '/#power-solutions' },
+                    { label: 'About Us', href: '/about' },
+                    { label: 'Contact', href: '/contact' },
+                  ].map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-lg px-2 py-3 text-lg font-semibold text-[#111827] transition-colors hover:bg-[#F7FBF7] hover:text-[#25A85D]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+
+                <div>
+                  <p className="px-2 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
+                    Categories
+                  </p>
+                  <div className="flex flex-col space-y-0.5">
+                    {realCategories.map((cat) => (
+                      <Link
+                        key={cat.name}
+                        href={`/products?category=${encodeURIComponent(cat.name)}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center justify-between rounded-lg px-2 py-2.5 text-sm font-medium text-[#334155] transition-colors hover:bg-[#F7FBF7] hover:text-[#25A85D]"
+                      >
+                        <span>{cat.name}</span>
+                        {cat.count > 0 && (
+                          <span className="font-mono text-xs text-[#6B7280] tabular-nums">
+                            {cat.count.toLocaleString()}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </nav>
+
+              <div className="bg-[#F7FBF7] p-6 space-y-3">
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex h-12 w-full items-center justify-center rounded-lg bg-[#2ECC71] text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#25A85D] hover:text-white"
+                >
+                  Talk to Us
+                </Link>
+                <div className="text-center">
+                  <Link
+                    href="/admin?tab=excel"
+                    onClick={() => setMobileOpen(false)}
+                    className="text-xs font-medium text-[#6B7280] hover:text-[#111827] transition-colors"
+                  >
+                    Admin Portal
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
-
-      {/* Cart Drawer */}
-      <CartDrawer />
+        )}
+      </AnimatePresence>
     </>
   );
 };

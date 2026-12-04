@@ -3,7 +3,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const SERP_API_KEY = process.env.SERP_API_KEY || '';
+const SERP_API_KEY =
+  process.env.SERPAPI_API_KEY || process.env.SERP_API_KEY || '';
 
 interface ProductRecord {
   id: string;
@@ -36,9 +37,14 @@ async function checkLegrandPim(catNo: string): Promise<string | null> {
     `https://assets.legrand.com/pim/PHOTOS-WEB/LEGRAND/${prefix2}/LG-${cleanNo}-WEB-R.jpg`,
     `https://assets.legrand.com/pim/PHOTOS-WEB/LEGRAND/${prefix2}/LG-${cleanNo}-WEB-F.jpg`,
     `https://assets.legrand.com/pim/PHOTOS-WEB/LEGRAND/${prefix2}/${cleanNo}-LEGRAND.jpg`,
+    `https://assets.legrand.com/pim/PHOTOS-WEB/LEGRAND/${prefix2}/${cleanNo}-LEGRAND-1000.jpg`,
+    `https://assets.legrand.com/pim/PHOTOS-WEB/LEGRAND/${prefix2}/LG-${cleanNo}-WEB-R-CH.jpg`,
+    `https://assets.legrand.com/pim/PHOTOS-WEB/LEGRAND/${prefix2}/LG-${cleanNo}-WEB-F-CH.jpg`,
+    `https://assets.legrand.com/pim/PHOTOS-WEB/LEGRAND/${prefix2}/${cleanNo}_b.jpg`,
     `https://assets.legrand.com/pim/PHOTOS-WEB/LG-${cleanNo}-WEB-R.jpg`,
     `https://assets.legrand.com/pim/PHOTOS-WEB/LG-${cleanNo}-WEB-F.jpg`,
     `https://assets.legrand.com/pim/PHOTOS-WEB/${cleanNo}-LEGRAND.jpg`,
+    `https://assets.legrand.com/pim/PHOTOS-WEB/${cleanNo}-LEGRAND-1000.jpg`,
   ];
 
   try {
@@ -209,15 +215,36 @@ async function main() {
   console.log('ACCURATE PRODUCT IMAGE ENRICHMENT (LEGRAND PIM + SERPAPI)');
   console.log('====================================================\n');
 
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  const dbUrl = process.env.DATABASE_URL || '';
+  if (!dbUrl) {
+    throw new Error('DATABASE_URL environment variable is not set.');
+  }
+  const requiresSsl =
+    dbUrl.includes('supabase.com') ||
+    dbUrl.includes('sslmode=require') ||
+    process.env.DATABASE_SSL === 'true';
+
+  const client = new Client({
+    connectionString: dbUrl,
+    ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
   await client.connect();
 
   try {
-    const res = await client.query<ProductRecord>(
-      'SELECT id, sku, name, brand, category, subcategory FROM products ORDER BY id'
+    const forceOverwrite = process.argv.includes('--force');
+    const allowFallback = process.argv.includes('--force-fallback');
+
+    const res = await client.query<ProductRecord & { images: string | null }>(
+      'SELECT id, sku, name, brand, category, subcategory, images FROM products ORDER BY id'
     );
-    const products = res.rows;
-    console.log(`Loaded ${products.length} products to enrich.\n`);
+    const products = res.rows.filter((p) => {
+      if (forceOverwrite) return true;
+      const raw = (p.images || '').trim();
+      return !raw || raw === '[]' || raw === 'null';
+    });
+    console.log(
+      `Loaded ${products.length} products needing enrichment (out of ${res.rows.length} total).\n`
+    );
 
     let pimExactCount = 0;
     let serpCount = 0;
@@ -256,19 +283,26 @@ async function main() {
           }
 
           // If no direct PIM and we haven't exhausted budgeted SerpApi calls
-          if (!imageUrl && catNo && serpCount < 40) {
-            const serpImg = await searchWithSerpApi(`Legrand ${catNo}`);
+          if (!imageUrl && SERP_API_KEY && serpCount < 40) {
+            const query = catNo
+              ? `${p.brand || 'Legrand'} ${catNo}`
+              : `${p.brand || ''} ${p.name} ${p.sku}`.trim();
+            const serpImg = await searchWithSerpApi(query);
             if (serpImg) {
               imageUrl = serpImg;
-              source = `SerpApi Google Image Search (Legrand ${catNo})`;
+              source = `SerpApi Google Image Search (${query})`;
               confidence = '0.9700';
               serpCount++;
             }
           }
 
-          if (!imageUrl) {
+          if (!imageUrl && allowFallback) {
             imageUrl = getCategoricalFallback(p);
             tailoredCount++;
+          }
+
+          if (!imageUrl) {
+            return null;
           }
 
           return {
@@ -282,7 +316,9 @@ async function main() {
         })
       );
 
-      resolved.push(...batchResults);
+      for (const item of batchResults) {
+        if (item) resolved.push(item);
+      }
 
       const processed = Math.min(i + batchSize, products.length);
       if (processed % 250 === 0 || processed === products.length) {

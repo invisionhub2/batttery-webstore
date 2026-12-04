@@ -1,172 +1,49 @@
 import React from 'react';
 import Link from 'next/link';
-
-const colors = {
-  primary: '#CC0000',
-  primaryHover: '#16A34A',
-  secondary: '#0D1B2A',
-  secondaryLight: '#1E3448',
-  white: '#FFFFFF',
-  textMuted: '#94A3B8',
-};
+import { ArrowRight } from 'lucide-react';
 
 const PromoBanner: React.FC = () => (
-  <section style={{ backgroundColor: '#F9FAFB', paddingTop: '48px', paddingBottom: '48px' }}>
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Season Sale */}
-        <div
-          className="relative overflow-hidden rounded-2xl flex flex-col justify-center"
-          style={{ backgroundColor: colors.secondary, minHeight: '200px', padding: '40px' }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              right: 0,
-              top: 0,
-              bottom: 0,
-              width: '50%',
-              background: `radial-gradient(circle at 80% 50%, rgba(34,197,94,0.15), transparent 60%)`,
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              right: '-40px',
-              top: '-40px',
-              width: '160px',
-              height: '160px',
-              borderRadius: '50%',
-              backgroundColor: colors.primary,
-              opacity: 0.05,
-            }}
-          />
-          <div className="relative z-10 flex flex-col gap-3">
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                backgroundColor: colors.primary,
-                color: colors.white,
-                padding: '3px 10px',
-                borderRadius: '999px',
-                width: 'fit-content',
-              }}
-            >
-              Limited Time
-            </span>
-            <h3
-              style={{
-                fontSize: '32px',
-                fontWeight: 900,
-                lineHeight: 1.1,
-                color: colors.white,
-                margin: 0,
-              }}
-            >
-              Season Sale
-              <br />
-              <span style={{ color: colors.primary }}>Up to 30%</span>
+  <section className="bg-[#F7FBF7] py-12">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-700/60 bg-[#1E293B] p-8 sm:p-10">
+          <div>
+            <p className="text-xs font-semibold text-[#6BE89F]">Trade &amp; Bulk Supply</p>
+            <h3 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Commercial Project Quotations
             </h3>
-            <p style={{ fontSize: '13px', color: colors.textMuted, margin: 0 }}>
-              On selected solar panels, batteries and electrical fittings.
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">
+              Submit your bill of quantities or SKU list directly to our sales desk for availability
+              confirmation and contractor pricing.
             </p>
-            <Link
-              href="/products?badge=sale"
-              className="inline-flex items-center gap-2 rounded-md font-bold text-sm transition-all duration-200"
-              style={{
-                backgroundColor: colors.primary,
-                color: colors.white,
-                padding: '10px 20px',
-                width: 'fit-content',
-                marginTop: '4px',
-                textDecoration: 'none',
-              }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLElement).style.backgroundColor = colors.primaryHover)
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLElement).style.backgroundColor = colors.primary)
-              }
-            >
-              Shop the Sale →
-            </Link>
           </div>
+          <Link
+            href="/contact"
+            className="group mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-lg bg-[#2ECC71] px-5 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#6BE89F]"
+          >
+            <span>Request Quotation</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
-        {/* New Arrivals */}
-        <div
-          className="relative overflow-hidden rounded-2xl flex flex-col justify-center"
-          style={{ backgroundColor: colors.secondaryLight, minHeight: '200px', padding: '40px' }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              right: 0,
-              top: 0,
-              bottom: 0,
-              width: '50%',
-              background: `radial-gradient(circle at 80% 50%, rgba(34,197,94,0.12), transparent 60%)`,
-            }}
-          />
-          <div className="relative z-10 flex flex-col gap-3">
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                backgroundColor: 'rgba(34,197,94,0.15)',
-                color: colors.primary,
-                padding: '3px 10px',
-                borderRadius: '999px',
-                width: 'fit-content',
-              }}
-            >
-              Just Arrived
-            </span>
-            <h3
-              style={{
-                fontSize: '32px',
-                fontWeight: 900,
-                lineHeight: 1.1,
-                color: colors.white,
-                margin: 0,
-              }}
-            >
-              New
-              <br />
-              <span style={{ color: colors.primary }}>Arrivals</span>
+        <div className="flex flex-col justify-between rounded-2xl border border-[#D8EAD8] bg-white p-8 sm:p-10">
+          <div>
+            <p className="text-xs font-semibold text-[#25A85D]">Live Inventory</p>
+            <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
+              Full Switchgear &amp; Accessories Range
             </h3>
-            <p style={{ fontSize: '13px', color: colors.textMuted, margin: 0 }}>
-              Fresh stock of solar panels, inverters and smart switches just landed.
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#6B7280]">
+              Explore MCCB circuit protection, distribution boards, modular switches, and floor
+              sockets with verified SKU references.
             </p>
-            <Link
-              href="/products?badge=new"
-              className="inline-flex items-center gap-2 rounded-md font-bold text-sm transition-all duration-200"
-              style={{
-                backgroundColor: 'transparent',
-                color: colors.primary,
-                border: `2px solid ${colors.primary}`,
-                padding: '10px 20px',
-                width: 'fit-content',
-                marginTop: '4px',
-                textDecoration: 'none',
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = colors.primary;
-                (e.currentTarget as HTMLElement).style.color = colors.white;
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent';
-                (e.currentTarget as HTMLElement).style.color = colors.primary;
-              }}
-            >
-              View New Arrivals →
-            </Link>
           </div>
+          <Link
+            href="/products"
+            className="group mt-6 inline-flex h-11 w-fit items-center gap-2 rounded-lg border border-[#D8EAD8] bg-[#F7FBF7] px-5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#25A85D] hover:bg-[#F4FAF3]"
+          >
+            <span>Browse Catalogue</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
         </div>
       </div>
     </div>

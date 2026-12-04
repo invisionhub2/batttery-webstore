@@ -1,67 +1,76 @@
 @import 'tailwindcss';
 
 :root {
+  /* Core Brand Palette — Preserved Identity */
   --color-primary: #2ecc71;
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: #0f172a;
   --color-primary-light: #6be89f;
   --color-primary-dark: #25a85d;
+  --color-primary-deep: #1b8247;
   --color-primary-muted: #bdeccb;
+  --color-primary-soft: #eaf8ef;
 
   --color-secondary: #1e293b;
   --color-secondary-foreground: #ffffff;
-  --color-secondary-light: #32435b;
-  --color-secondary-dark: #152036;
+  --color-secondary-light: #334155;
+  --color-secondary-dark: #0f172a;
 
   --color-background: #f7fbf7;
   --color-surface: #ffffff;
   --color-surface-alt: #f4faf3;
   --color-border: #d8ead8;
+  --color-border-strong: #bdd8bd;
   --color-foreground: #111827;
   --color-muted: #6b7280;
 
-  --color-success: #2ecc71;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-  --color-info: #3b82f6;
+  --color-success: #25a85d;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --color-info: #0284c7;
 
-  --shadow-base: 0 20px 60px rgba(46, 204, 113, 0.14);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(30, 41, 59, 0.03);
+  --shadow-card-hover: 0 12px 28px -10px rgba(17, 24, 39, 0.12), 0 4px 10px -4px rgba(37, 168, 93, 0.08);
+  --shadow-header: 0 8px 24px -12px rgba(15, 23, 42, 0.1);
+  --shadow-modal: 0 24px 64px -16px rgba(15, 23, 42, 0.28);
 
-.theme-light {
-  --color-background: #f7fbf7;
-  --color-surface: #ffffff;
-  --color-surface-alt: #f4faf3;
-  --color-foreground: #111827;
-  --color-muted: #6b7280;
-}
-
-.theme-dark {
-  --color-background: #101827;
-  --color-surface: #17243c;
-  --color-surface-alt: #1e314f;
-  --color-foreground: #f8fafc;
-  --color-muted: #94a3b8;
+  /* Timing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
+  --color-brand: var(--color-primary);
+  --color-brand-dark: var(--color-primary-dark);
+  --color-brand-deep: var(--color-primary-deep);
+  --color-brand-soft: var(--color-primary-soft);
+  --color-brand-muted: var(--color-primary-muted);
+  --color-slate-brand: var(--color-secondary);
+  --color-slate-deep: var(--color-secondary-dark);
   --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
+  --color-border-brand: var(--color-border);
   --color-foreground: var(--color-foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --color-muted: var(--color-muted);
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html,
-body {
+html {
+  scroll-behavior: smooth;
   min-height: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
-  background: var(--color-background);
+  min-height: 100%;
+  background-color: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -69,4 +78,56 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+/* Visible keyboard focus states across interactive elements */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+/* Balanced headlines to prevent orphan trailing words */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Subtle hide scrollbar for horizontal filter rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Shimmer loading skeleton animation */
+@keyframes javal-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e7f0e7 25%, #f4faf3 50%, #e7f0e7 75%);
+  background-size: 200% 100%;
+  animation: javal-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .skeleton-shimmer {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -249,7 +249,19 @@ function getExactProductImage(p: {
 }
 
 async function applyImages() {
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  const dbUrl = process.env.DATABASE_URL || '';
+  if (!dbUrl) {
+    throw new Error('DATABASE_URL environment variable is not set.');
+  }
+  const requiresSsl =
+    dbUrl.includes('supabase.com') ||
+    dbUrl.includes('sslmode=require') ||
+    process.env.DATABASE_SSL === 'true';
+
+  const client = new Client({
+    connectionString: dbUrl,
+    ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
   await client.connect();
 
   try {

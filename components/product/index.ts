@@ -8,4 +8,6 @@ export { default as ProductGallery } from './ProductGallery';
 export { default as ProductDetails } from './ProductDetails';
 export { default as SpecificationsTable } from './SpecificationsTable';
 export { default as RelatedProducts } from './RelatedProducts';
+export { ProductEnquiryActions } from './ProductEnquiryActions';
+export { ProductEnquiryModal } from './ProductEnquiryModal';
 export { StarRating, ProductBadge, ProductImagePlaceholder } from './ProductCard';

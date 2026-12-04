@@ -1,15 +1,5 @@
 import Link from 'next/link';
-
-const colors = {
-  primary: '#CC0000',
-  secondary: '#0D1B2A',
-  white: '#FFFFFF',
-  border: '#E5E7EB',
-  textMuted: '#6B7280',
-  error: '#EF4444',
-  errorBg: '#FEF2F2',
-  errorBorder: '#FECACA',
-};
+import { AlertCircle } from 'lucide-react';
 
 type ProductDetailErrorViewProps = {
   message: string;
@@ -17,45 +7,21 @@ type ProductDetailErrorViewProps = {
 
 export function ProductDetailErrorView({ message }: ProductDetailErrorViewProps) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        padding: '64px 24px',
-        textAlign: 'center',
-        backgroundColor: colors.errorBg,
-        borderRadius: '16px',
-        border: `1px solid ${colors.errorBorder}`,
-        marginBottom: '32px',
-      }}
-    >
-      <svg width="56" height="56" fill="none" viewBox="0 0 24 24" style={{ marginBottom: '16px' }}>
-        <circle cx="12" cy="12" r="10" stroke={colors.error} strokeWidth="1.5" />
-        <path d="M12 8v4M12 16h.01" stroke={colors.error} strokeWidth="2" strokeLinecap="round" />
-      </svg>
-      <h2 style={{ fontSize: '20px', fontWeight: 800, color: colors.secondary, margin: '0 0 8px 0' }}>
-        Failed to load product
-      </h2>
-      <p style={{ fontSize: '13px', color: colors.textMuted, margin: '0 0 20px 0', maxWidth: '360px' }}>
-        {message}
-      </p>
-      <div style={{ display: 'flex', gap: '12px' }}>
-        <Link
-          href="/products"
-          style={{
-            padding: '10px 24px',
-            borderRadius: '8px',
-            border: `1px solid ${colors.border}`,
-            backgroundColor: colors.white,
-            color: colors.secondary,
-            fontSize: '13px',
-            fontWeight: 600,
-            textDecoration: 'none',
-          }}
-        >
-          Browse Products
-        </Link>
+    <div className="min-h-screen bg-[#F7FBF7] py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-red-200 bg-white px-6 py-16 text-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-600">
+            <AlertCircle className="h-6 w-6" strokeWidth={1.7} />
+          </div>
+          <h2 className="text-xl font-bold text-[#111827]">Failed to load product</h2>
+          <p className="mt-2 max-w-sm text-sm text-[#6B7280]">{message}</p>
+          <Link
+            href="/products"
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-lg border border-[#D8EAD8] bg-[#F7FBF7] px-6 text-sm font-semibold text-[#111827] transition-colors hover:border-[#25A85D]"
+          >
+            Browse Products
+          </Link>
+        </div>
       </div>
     </div>
   );

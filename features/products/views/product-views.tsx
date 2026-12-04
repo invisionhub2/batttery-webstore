@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
+import { X } from 'lucide-react';
 import {
   DEFAULT_FILTERS,
   DEFAULT_PAGE,
@@ -24,6 +26,7 @@ import { ProductGrid } from '../components/product/ProductGrid';
 import { ProductNotFound } from '../components/product/ProductToolBar';
 import { Product } from '@/database/types';
 import { SortOption } from '../types';
+import { TRANSITION_DRAWER } from '@/components/motion/MotionPrimitives';
 
 type ProductsViewProps = {
   initialProducts: Product[] | undefined;
@@ -32,7 +35,92 @@ type ProductsViewProps = {
   initialSearch?: string;
   initialCategory?: string;
   initialBrand?: string;
+  initialCategories?: string[];
+  initialSubcategories?: string[];
+  initialSeries?: string[];
+  initialBrands?: string[];
+  initialInStockOnly?: boolean;
+  initialSort?: SortOption;
 };
+
+function parseCsvParam(value: string | null): string[] {
+  if (!value || !value.trim()) return [];
+  return value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function parseQueryToState(params: URLSearchParams | null) {
+  const qSearch = params?.get('search') ?? '';
+  const qCategories = parseCsvParam(params?.get('categories') ?? null);
+  const qCategory = params?.get('category')?.trim();
+  const categories = qCategories.length > 0 ? qCategories : qCategory ? [qCategory] : [];
+
+  const subcategories = parseCsvParam(
+    params?.get('subcategories') ?? params?.get('subcategory') ?? null
+  );
+  const series = parseCsvParam(params?.get('series') ?? null);
+
+  const qBrands = parseCsvParam(params?.get('brands') ?? null);
+  const qBrand = params?.get('brand')?.trim();
+  const brands = qBrands.length > 0 ? qBrands : qBrand ? [qBrand] : [];
+
+  const inStockOnly = params?.get('inStock') === 'true';
+  const rawSort = params?.get('sort');
+  const sort: SortOption =
+    rawSort === 'newest' || rawSort === 'name-asc' || rawSort === 'rating' ? rawSort : 'popular';
+
+  return {
+    search: qSearch,
+    filters: {
+      ...DEFAULT_FILTERS,
+      categories,
+      subcategories,
+      series,
+      brands,
+      inStockOnly,
+    } satisfies FilterState,
+    sort,
+  };
+}
+
+function buildQueryString(searchValue: string, newFilters: FilterState, newSort: string): string {
+  const params = new URLSearchParams();
+  if (searchValue.trim()) {
+    params.set('search', searchValue.trim());
+  }
+
+  if (newFilters.categories.length === 1) {
+    params.set('category', newFilters.categories[0]);
+  } else if (newFilters.categories.length > 1) {
+    params.set('categories', newFilters.categories.join(','));
+  }
+
+  if (newFilters.subcategories && newFilters.subcategories.length > 0) {
+    params.set('subcategories', newFilters.subcategories.join(','));
+  }
+
+  if (newFilters.series && newFilters.series.length > 0) {
+    params.set('series', newFilters.series.join(','));
+  }
+
+  if (newFilters.brands.length === 1) {
+    params.set('brand', newFilters.brands[0]);
+  } else if (newFilters.brands.length > 1) {
+    params.set('brands', newFilters.brands.join(','));
+  }
+
+  if (newFilters.inStockOnly) {
+    params.set('inStock', 'true');
+  }
+
+  if (newSort && newSort !== 'popular') {
+    params.set('sort', newSort);
+  }
+
+  return params.toString();
+}
 
 export function ProductsView({
   initialProducts,
@@ -41,115 +129,125 @@ export function ProductsView({
   initialSearch = '',
   initialCategory,
   initialBrand,
+  initialCategories,
+  initialSubcategories = [],
+  initialSeries = [],
+  initialBrands,
+  initialInStockOnly = false,
+  initialSort = DEFAULT_SORT,
 }: ProductsViewProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const [, startTransition] = useTransition();
+  const lastExternalQueryRef = useRef<string>(searchParams?.toString() ?? '');
 
   const [search, setSearch] = useState(initialSearch);
   const [filters, setFilters] = useState<FilterState>(() => ({
     ...DEFAULT_FILTERS,
-    categories: initialCategory ? [initialCategory] : [],
-    brands: initialBrand ? [initialBrand] : [],
+    categories:
+      initialCategories && initialCategories.length > 0
+        ? initialCategories
+        : initialCategory
+          ? [initialCategory]
+          : [],
+    subcategories: initialSubcategories,
+    series: initialSeries,
+    brands:
+      initialBrands && initialBrands.length > 0
+        ? initialBrands
+        : initialBrand
+          ? [initialBrand]
+          : [],
+    inStockOnly: initialInStockOnly,
   }));
-  const [sort, setSort] = useState<SortOption>(DEFAULT_SORT);
+  const [sort, setSort] = useState<SortOption>(initialSort);
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [view, setView] = useState<'grid' | 'list'>(DEFAULT_VIEW);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
-  // Sync state if URL query params change (e.g. from header nav or browser back/forward)
-  React.useEffect(() => {
-    const qSearch = searchParams?.get('search') ?? '';
-    const qCategory = searchParams?.get('category');
-    const qCategories = searchParams?.get('categories');
-    const qSubcategories = searchParams?.get('subcategories') || searchParams?.get('subcategory');
-    const qSeries = searchParams?.get('series');
-    const qBrand = searchParams?.get('brand');
-    const qBrands = searchParams?.get('brands');
-    const qSort = searchParams?.get('sort') as SortOption | null;
-    const qInStock = searchParams?.get('inStock') === 'true';
-
-    void Promise.resolve().then(() => {
-      setSearch(qSearch);
-      setFilters((prev) => ({
-        ...prev,
-        categories: qCategories ? qCategories.split(',') : qCategory ? [qCategory] : prev.categories,
-        subcategories: qSubcategories ? qSubcategories.split(',') : prev.subcategories,
-        series: qSeries ? qSeries.split(',') : prev.series,
-        brands: qBrands ? qBrands.split(',') : qBrand ? [qBrand] : prev.brands,
-        inStockOnly: qInStock || prev.inStockOnly,
-      }));
-      if (qSort) setSort(qSort);
-    });
+  // Sync only when Next.js navigation (header links, back/forward) updates searchParams
+  useEffect(() => {
+    const incomingQuery = searchParams?.toString() ?? '';
+    if (incomingQuery === lastExternalQueryRef.current) {
+      return;
+    }
+    lastExternalQueryRef.current = incomingQuery;
+    const parsed = parseQueryToState(searchParams);
+    const timer = setTimeout(() => {
+      setSearch(parsed.search);
+      setFilters(parsed.filters);
+      setSort(parsed.sort);
+      setPage(1);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [searchParams]);
+
+  // Body scroll lock for mobile filter drawer
+  useEffect(() => {
+    if (!isMobileFiltersOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileFiltersOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [isMobileFiltersOpen]);
+
+  const syncUrlBar = (nextSearch: string, nextFilters: FilterState, nextSort: SortOption) => {
+    const queryString = buildQueryString(nextSearch, nextFilters, nextSort);
+    lastExternalQueryRef.current = queryString;
+    if (typeof window !== 'undefined') {
+      const nextUrl = queryString ? `/products?${queryString}` : '/products';
+      window.history.replaceState(null, '', nextUrl);
+    }
+  };
+
+  const basePool = useMemo(
+    () => (allProducts && allProducts.length > 0 ? allProducts : (initialProducts ?? [])),
+    [allProducts, initialProducts]
+  );
+
+  const categoryOptions = useMemo(() => generateFilterOptions(basePool, 'category'), [basePool]);
+  const subcategoryOptions = useMemo(
+    () => generateFilterOptions(basePool, 'subcategory'),
+    [basePool]
+  );
+  const seriesOptions = useMemo(() => generateFilterOptions(basePool, 'series'), [basePool]);
+  const brandOptions = useMemo(() => generateFilterOptions(basePool, 'brand'), [basePool]);
+
+  const searchedProducts = useMemo(() => searchProducts(basePool, search), [basePool, search]);
+  const filteredProducts = useMemo(
+    () => filterProducts(searchedProducts, filters),
+    [searchedProducts, filters]
+  );
+  const sortedProducts = useMemo(
+    () => sortProducts(filteredProducts, sort),
+    [filteredProducts, sort]
+  );
+  const { totalPages, items } = useMemo(
+    () => paginateProducts(sortedProducts, page),
+    [sortedProducts, page]
+  );
 
   if (!initialProducts || initialError) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <ProductNotFound error={initialError} />
       </div>
     );
   }
 
-  // URL update helper
-  const syncUrlParams = (newSearch: string, newFilters: FilterState, newSort: string) => {
-    startTransition(() => {
-      const params = new URLSearchParams();
-      if (newSearch.trim()) {
-        params.set('search', newSearch.trim());
-      }
-
-      if (newFilters.categories.length === 1) {
-        params.set('category', newFilters.categories[0]);
-      } else if (newFilters.categories.length > 1) {
-        params.set('categories', newFilters.categories.join(','));
-      }
-
-      if (newFilters.subcategories && newFilters.subcategories.length > 0) {
-        params.set('subcategories', newFilters.subcategories.join(','));
-      }
-
-      if (newFilters.series && newFilters.series.length > 0) {
-        params.set('series', newFilters.series.join(','));
-      }
-
-      if (newFilters.brands.length === 1) {
-        params.set('brand', newFilters.brands[0]);
-      } else if (newFilters.brands.length > 1) {
-        params.set('brands', newFilters.brands.join(','));
-      }
-
-      if (newFilters.priceMin > 0) {
-        params.set('minPrice', String(newFilters.priceMin));
-      }
-
-      if (newFilters.priceMax < 1000000) {
-        params.set('maxPrice', String(newFilters.priceMax));
-      }
-
-      if (newFilters.inStockOnly) {
-        params.set('inStock', 'true');
-      }
-
-      if (newSort && newSort !== 'popular') {
-        params.set('sort', newSort);
-      }
-
-      const queryString = params.toString();
-      const newUrl = queryString ? `/products?${queryString}` : '/products';
-      router.replace(newUrl, { scroll: false });
-    });
-  };
-
-  const handleSearchSubmit = () => {
+  const handleSearchSubmit = (overrideSearch?: string) => {
+    const targetSearch = overrideSearch !== undefined ? overrideSearch : search;
     setPage(1);
-    syncUrlParams(search, filters, sort);
+    syncUrlBar(targetSearch, filters, sort);
   };
 
   const handleFiltersChange = (newFilters: FilterState) => {
     setFilters(newFilters);
     setPage(1);
-    syncUrlParams(search, newFilters, sort);
+    syncUrlBar(search, newFilters, sort);
   };
 
   const handleCategorySelect = (categoryValue: string | null) => {
@@ -161,66 +259,133 @@ export function ProductsView({
     const newFilters = { ...filters, categories: updatedCategories };
     setFilters(newFilters);
     setPage(1);
-    syncUrlParams(search, newFilters, sort);
+    syncUrlBar(search, newFilters, sort);
   };
 
   const handleSortChange = (newSort: SortOption) => {
     setSort(newSort);
     setPage(1);
-    syncUrlParams(search, filters, newSort);
+    syncUrlBar(search, filters, newSort);
   };
 
   const handleReset = () => {
-    setSearch('');
     const resetFilters: FilterState = {
       categories: [],
       subcategories: [],
       series: [],
       brands: [],
-      priceMin: 0,
-      priceMax: 1000000,
       rating: null,
       inStockOnly: false,
     };
+    setSearch('');
     setFilters(resetFilters);
     setSort('popular');
     setPage(1);
-    router.replace('/products', { scroll: false });
+    syncUrlBar('', resetFilters, 'popular');
   };
 
-  // Base pool for options & filtering
-  const basePool = allProducts && allProducts.length > 0 ? allProducts : initialProducts;
-  const categoryOptions = generateFilterOptions(basePool, 'category');
-  const subcategoryOptions = generateFilterOptions(basePool, 'subcategory');
-  const seriesOptions = generateFilterOptions(basePool, 'series');
-  const brandOptions = generateFilterOptions(basePool, 'brand');
+  const activeFilterCount =
+    filters.categories.length +
+    filters.subcategories.length +
+    filters.series.length +
+    filters.brands.length +
+    (filters.inStockOnly ? 1 : 0);
 
-  // Filter pipeline
-  const searchedProducts = searchProducts(basePool, search);
-  const filteredProducts = filterProducts(searchedProducts, filters);
-  const sortedProducts = sortProducts(filteredProducts, sort);
-  const { totalPages, items } = paginateProducts(sortedProducts, page);
+  type ActiveChip =
+    | { key: string; label: string; kind: 'search' }
+    | { key: string; label: string; kind: 'category' | 'subcategory' | 'series' | 'brand'; value: string }
+    | { key: string; label: string; kind: 'inStock' };
+
+  const activeFilterChips: ActiveChip[] = [
+    ...(search.trim()
+      ? [{ key: `search:${search.trim()}`, label: `Search: "${search.trim()}"`, kind: 'search' as const }]
+      : []),
+    ...filters.categories.map((cat) => ({
+      key: `cat:${cat}`,
+      label: cat,
+      kind: 'category' as const,
+      value: cat,
+    })),
+    ...filters.subcategories.map((sub) => ({
+      key: `sub:${sub}`,
+      label: sub,
+      kind: 'subcategory' as const,
+      value: sub,
+    })),
+    ...filters.series.map((ser) => ({
+      key: `ser:${ser}`,
+      label: `Series: ${ser}`,
+      kind: 'series' as const,
+      value: ser,
+    })),
+    ...filters.brands.map((brand) => ({
+      key: `brand:${brand}`,
+      label: `Brand: ${brand}`,
+      kind: 'brand' as const,
+      value: brand,
+    })),
+    ...(filters.inStockOnly
+      ? [{ key: 'inStock', label: 'In Stock Only', kind: 'inStock' as const }]
+      : []),
+  ];
+
+  const handleRemoveChip = (chip: ActiveChip) => {
+    if (chip.kind === 'search') {
+      setSearch('');
+      setPage(1);
+      syncUrlBar('', filters, sort);
+      return;
+    }
+    if (chip.kind === 'inStock') {
+      handleFiltersChange({ ...filters, inStockOnly: false });
+      return;
+    }
+    if (chip.kind === 'category') {
+      handleFiltersChange({
+        ...filters,
+        categories: filters.categories.filter((c) => c !== chip.value),
+      });
+      return;
+    }
+    if (chip.kind === 'subcategory') {
+      handleFiltersChange({
+        ...filters,
+        subcategories: filters.subcategories.filter((s) => s !== chip.value),
+      });
+      return;
+    }
+    if (chip.kind === 'series') {
+      handleFiltersChange({
+        ...filters,
+        series: filters.series.filter((s) => s !== chip.value),
+      });
+      return;
+    }
+    handleFiltersChange({
+      ...filters,
+      brands: filters.brands.filter((b) => b !== chip.value),
+    });
+  };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] pb-16">
-      {/* Top Header & Search Bar */}
+    <div className="min-h-screen bg-[#F7FBF7] pb-20">
       <ProductHeader
         resultCount={filteredProducts.length}
         search={search}
-        setSearch={setSearch}
+        setSearch={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
         onSearchSubmit={handleSearchSubmit}
       />
 
-      {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Horizontal Category Pill Selector */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Catalog
           categoryOptions={categoryOptions}
           selected={filters.categories}
           onSelectCategory={handleCategorySelect}
         />
 
-        {/* Sidebar + Products Grid Layout */}
         <ProductLayout
           SiderBar={
             <FilterSidebar
@@ -233,6 +398,46 @@ export function ProductsView({
             />
           }
         >
+          <AnimatePresence initial={false}>
+            {activeFilterChips.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="mb-4 flex flex-wrap items-center gap-2"
+                aria-label="Active filters"
+              >
+                <span className="text-xs font-medium text-[#6B7280] mr-1">Active:</span>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {activeFilterChips.map((chip) => (
+                    <motion.button
+                      key={chip.key}
+                      layout
+                      initial={{ opacity: 0, scale: 0.92 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.92 }}
+                      transition={{ duration: 0.15 }}
+                      type="button"
+                      onClick={() => handleRemoveChip(chip)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#D8EAD8] bg-white px-2.5 py-1 text-xs font-medium text-[#1E293B] transition-colors hover:border-[#25A85D] hover:bg-[#F4FAF3] hover:text-[#111827] cursor-pointer"
+                    >
+                      <span>{chip.label}</span>
+                      <X className="h-3.5 w-3.5 text-[#6B7280]" aria-hidden="true" />
+                    </motion.button>
+                  ))}
+                </AnimatePresence>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="ml-1 text-xs font-semibold text-[#25A85D] transition-colors hover:text-[#1B8247] hover:underline cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <ProductGrid
             page={page}
             paginatedProducts={items}
@@ -245,47 +450,73 @@ export function ProductsView({
             setSort={handleSortChange}
             onOpenMobileFilters={() => setIsMobileFiltersOpen(true)}
             onResetFilters={handleReset}
+            activeFilterCount={activeFilterCount}
           />
         </ProductLayout>
       </div>
 
-      {/* Mobile Filters Slide-out Modal */}
-      {isMobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+      {/* Animated Mobile Filters Drawer */}
+      <AnimatePresence>
+        {isMobileFiltersOpen && (
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-            onClick={() => setIsMobileFiltersOpen(false)}
-          />
-          <div className="relative ml-auto w-full max-w-xs h-full bg-white shadow-2xl p-4 overflow-y-auto flex flex-col z-10">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
-              <span className="font-extrabold text-gray-900 text-base">Filter Catalog</span>
-              <button
-                onClick={() => setIsMobileFiltersOpen(false)}
-                className="p-1 rounded-md text-gray-500 hover:text-gray-900 cursor-pointer"
-                aria-label="Close filters"
-              >
-                ✕
-              </button>
-            </div>
-            <FilterSidebar
-              filters={filters}
-              categories={categoryOptions}
-              subcategories={subcategoryOptions}
-              series={seriesOptions}
-              brands={brandOptions}
-              onChange={(updated) => {
-                handleFiltersChange(updated);
-              }}
-            />
-            <button
+            className="fixed inset-0 z-50 flex lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter product catalogue"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-xs"
               onClick={() => setIsMobileFiltersOpen(false)}
-              className="mt-4 w-full py-3 bg-[#CC0000] text-white font-bold rounded-lg text-sm shadow-md cursor-pointer"
+              aria-hidden="true"
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={TRANSITION_DRAWER}
+              className="relative z-10 ml-auto flex h-full w-full max-w-xs flex-col bg-[#F7FBF7] shadow-2xl"
             >
-              Show {filteredProducts.length} Results
-            </button>
+              <div className="flex items-center justify-between border-b border-[#D8EAD8] bg-white px-5 py-4">
+                <span className="text-base font-bold text-[#111827]">Filter Catalogue</span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFiltersOpen(false)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#F4FAF3] hover:text-[#111827] cursor-pointer"
+                  aria-label="Close filters"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4">
+                <FilterSidebar
+                  filters={filters}
+                  categories={categoryOptions}
+                  subcategories={subcategoryOptions}
+                  series={seriesOptions}
+                  brands={brandOptions}
+                  onChange={handleFiltersChange}
+                />
+              </div>
+
+              <div className="border-t border-[#D8EAD8] bg-white p-4">
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFiltersOpen(false)}
+                  className="h-11 w-full rounded-lg bg-[#25A85D] text-sm font-semibold text-white transition-colors hover:bg-[#1B8247] cursor-pointer"
+                >
+                  Show {filteredProducts.length.toLocaleString()}{' '}
+                  {filteredProducts.length === 1 ? 'Result' : 'Results'}
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -4,11 +4,11 @@ import React from 'react';
 // BRAND COLORS — change these to update theme
 // ============================================
 const colors = {
-  primary: '#CC0000',
+  primary: '#25A85D',
   primaryHover: '#16A34A',
   primaryActive: '#15803D',
-  secondary: '#0D1B2A',
-  secondaryHover: '#1E3448',
+  secondary: '#1E293B',
+  secondaryHover: '#334155',
   white: '#FFFFFF',
 };
 

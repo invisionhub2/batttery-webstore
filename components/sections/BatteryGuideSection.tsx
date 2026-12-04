@@ -1,142 +1,155 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+import { SectionReveal, SmoothAccordion } from '@/components/motion/MotionPrimitives';
 
 const comparisonRows = [
   {
     feature: 'Cycle Lifespan (Daily Usage)',
     lithium: '4,000 to 6,000 cycles (10–15 years)',
     tubular: '1,200 to 1,800 cycles (3–5 years)',
-    winner: 'lithium',
   },
   {
     feature: 'Usable Depth of Discharge (DoD)',
-    lithium: 'Up to 90% usable with zero damage',
+    lithium: 'Up to 90% usable without cell damage',
     tubular: 'Maximum 50% to prevent sulfation',
-    winner: 'lithium',
   },
   {
     feature: 'Charge Speed (0 to 100%)',
     lithium: '2 to 3 hours rapid charging',
     tubular: '8 to 10 hours slow absorption',
-    winner: 'lithium',
   },
   {
-    feature: 'Maintenance & Acid Fumes',
-    lithium: '100% Zero maintenance / No acid smell',
+    feature: 'Maintenance & Ventilation',
+    lithium: 'Zero maintenance, sealed, no acid fumes',
     tubular: 'Requires periodic distilled water top-up',
-    winner: 'lithium',
   },
   {
     feature: 'Weight & Space Footprint',
-    lithium: '65% lighter, compact wall mountable',
-    tubular: 'Heavy lead plates, bulky floor footprint',
-    winner: 'lithium',
+    lithium: 'Up to 65% lighter, wall or rack mountable',
+    tubular: 'Heavy lead plates, larger floor footprint',
   },
   {
     feature: 'Total Cost per kWh Over Lifetime',
-    lithium: 'Lowest (due to 10+ year longevity)',
-    tubular: 'Higher long-term replacement cost',
-    winner: 'lithium',
+    lithium: 'Lower long-term cost over 10+ years',
+    tubular: 'Higher replacement frequency over time',
   },
 ];
 
 const glossaryItems = [
   {
     term: 'Ampere-Hour (Ah)',
-    definition: 'The fuel tank capacity of your battery. A 200Ah battery can deliver 20 Amps for 10 hours, or 100 Amps for 2 hours.',
+    definition:
+      'Measures stored energy capacity at a nominal voltage. For example, a 200Ah battery can deliver 20 Amps for 10 hours, or 100 Amps for 2 hours, subject to depth-of-discharge limits.',
   },
   {
     term: 'LiFePO4 (Lithium Iron Phosphate)',
-    definition: 'The safest, longest-lasting lithium chemistry. It will not catch fire or overheat under extreme tropical conditions.',
+    definition:
+      'A thermally stable lithium battery chemistry engineered for deep daily cycling, long service life, and safe indoor installation in high ambient temperatures.',
   },
   {
     term: 'Pure Sine Wave',
-    definition: 'Clean electrical output identical to or better than grid power, preventing humming, overheating, or damage to sensitive electronics.',
+    definition:
+      'Clean AC electrical output matching grid waveform quality, protecting motors, inverter refrigerators, audio hardware, and sensitive computing electronics from overheating or hum.',
   },
   {
     term: 'Smart BMS (Battery Management System)',
-    definition: 'The internal computer protecting your battery against over-voltage, short circuit, deep discharge, and high temperatures.',
+    definition:
+      'Integrated protection circuitry monitoring cell balance, over-voltage, short circuit, over-current, deep discharge, and thermal cutoffs automatically.',
   },
 ];
 
 export const BatteryGuideSection: React.FC = () => {
+  const [openGlossary, setOpenGlossary] = useState<number | null>(0);
+
   return (
-    <section className="bg-slate-50 py-16 border-t border-slate-200">
+    <section
+      id="battery-guide"
+      className="scroll-mt-20 border-t border-[#D8EAD8] bg-[#F7FBF7] py-16 sm:py-20"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-10">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#CC0000]">
-            Buyer&apos;s Engineering Guide
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-            Understanding Battery Chemistry &amp; Specs
+        <SectionReveal className="mb-10 max-w-2xl">
+          <p className="text-xs font-semibold text-[#25A85D]">Buyer&apos;s Technical Guide</p>
+          <h2 className="mt-1.5 text-balance text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
+            Understanding battery chemistry &amp; ratings
           </h2>
-          <p className="text-sm text-slate-600 mt-2">
-            Make an informed investment. Compare modern Lithium Iron Phosphate (LiFePO4) against traditional Lead-Acid/Gel storage.
+          <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">
+            Compare modern Lithium Iron Phosphate (LiFePO4) banks against traditional Tubular /
+            Sealed Gel Lead-Acid storage before specifying your system.
           </p>
-        </div>
+        </SectionReveal>
 
         {/* Comparison Table */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <SectionReveal
+          delay={0.05}
+          className="overflow-hidden rounded-xl border border-[#D8EAD8] bg-white"
+        >
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-100/70 text-xs font-bold uppercase tracking-wider text-slate-700">
-                  <th className="py-4 px-6">Specification Metric</th>
-                  <th className="py-4 px-6 text-[#CC0000] bg-red-50/50">
-                    LiFePO4 Lithium (Recommended)
+                <tr className="border-b border-[#D8EAD8] bg-[#F4FAF3] text-xs font-semibold text-[#1E293B]">
+                  <th className="px-6 py-4">Specification Metric</th>
+                  <th className="px-6 py-4 text-[#1B8247] bg-[#EAF8EF]">
+                    LiFePO4 Lithium · Recommended
                   </th>
-                  <th className="py-4 px-6 text-slate-600">
-                    Tubular / Sealed Gel Lead-Acid
-                  </th>
+                  <th className="px-6 py-4 text-[#6B7280]">Tubular / Sealed Gel Lead-Acid</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {comparisonRows.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-4 px-6 font-semibold text-slate-900">
-                      {row.feature}
-                    </td>
-                    <td className="py-4 px-6 font-medium text-slate-800 bg-red-50/20">
-                      <span className="inline-flex items-center gap-1.5 text-emerald-700 font-bold">
-                        <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                        {row.lithium}
+              <tbody className="divide-y divide-[#E7F0E7] text-sm">
+                {comparisonRows.map((row) => (
+                  <tr key={row.feature} className="transition-colors hover:bg-[#F7FBF7]">
+                    <td className="px-6 py-4 font-semibold text-[#111827]">{row.feature}</td>
+                    <td className="px-6 py-4 bg-[#F4FAF3]/55 font-medium text-[#111827]">
+                      <span className="inline-flex items-start gap-2">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#25A85D]"
+                          strokeWidth={2.5}
+                        />
+                        <span>{row.lithium}</span>
                       </span>
                     </td>
-                    <td className="py-4 px-6 text-slate-500 font-normal">
-                      {row.tubular}
-                    </td>
+                    <td className="px-6 py-4 text-[#6B7280]">{row.tubular}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </SectionReveal>
 
-        {/* Interactive Specification Glossary */}
-        <div className="mt-12">
-          <h3 className="text-lg font-bold text-slate-900 mb-4">
-            Specification Glossary: What do these ratings mean?
+        {/* Expandable Specification Glossary */}
+        <SectionReveal delay={0.1} className="mt-12">
+          <h3 className="mb-4 text-lg font-bold tracking-tight text-[#111827]">
+            Specification glossary
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {glossaryItems.map((item, i) => (
-              <div
-                key={i}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300"
-              >
-                <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
-                  <span className="w-2 h-2 rounded-full bg-[#CC0000]" />
-                  <span>{item.term}</span>
+          <div className="overflow-hidden rounded-xl border border-[#D8EAD8] bg-white divide-y divide-[#E7F0E7]">
+            {glossaryItems.map((item, idx) => {
+              const isOpen = openGlossary === idx;
+              return (
+                <div key={item.term}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenGlossary(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#F4FAF3]/60 cursor-pointer"
+                  >
+                    <span className="text-sm font-semibold text-[#111827]">{item.term}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#6B7280] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#25A85D]' : ''
+                      }`}
+                    />
+                  </button>
+                  <SmoothAccordion isOpen={isOpen}>
+                    <p className="px-5 pb-4 text-sm leading-relaxed text-[#6B7280] max-w-3xl">
+                      {item.definition}
+                    </p>
+                  </SmoothAccordion>
                 </div>
-                <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                  {item.definition}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </div>
+        </SectionReveal>
       </div>
     </section>
   );

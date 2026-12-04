@@ -11,7 +11,7 @@ import {
   integer,
 } from 'drizzle-orm/pg-core';
 import { productTable } from './product.schema';
-import { eq } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 
 // If you are declearing a value globally unique you don't need to add the index again
 export const imageStatusEnum = pgEnum('image_status', [
@@ -50,7 +50,7 @@ export const productImageTable = pgTable(
   (table) => ({
     isPrimaryUnique: uniqueIndex('is_primary_unique')
       .on(table.productId)
-      .where(eq(table.isPrimary, true)),
+      .where(sql`${table.isPrimary} = true`),
     productIdIndex: index('product_id_index').on(table.productId),
     cloudinaryPublicidIndex: index('cloudinary_public_id_index').on(table.cloudinaryPublicId),
     statusIndex: index('status_index').on(table.status),

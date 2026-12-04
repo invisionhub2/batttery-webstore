@@ -1,126 +1,169 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
+import {
+  DURATION_SECTION,
+  EASE_OUT_EXPO,
+  SectionReveal,
+  staggerDelay,
+} from '@/components/motion/MotionPrimitives';
 
-const categoriesData = [
-  {
-    title: 'Lithium & Deep Cycle Batteries',
-    subtitle: '12V, 24V & 48V LiFePO4 / Gel energy storage',
-    href: '/products?category=Accessories',
+export interface CategorySummaryItem {
+  name: string;
+  count: number;
+}
+
+interface CategoryGridProps {
+  categorySummary?: CategorySummaryItem[];
+}
+
+interface CategoryMeta {
+  subtitle: string;
+  image: string;
+}
+
+const CATEGORY_METADATA: Record<string, CategoryMeta> = {
+  Accessories: {
+    subtitle: 'Power hardware, plates & mounting essentials',
     image: '/images/generated/category_lithium_batteries_1790629180953.jpg',
-    featured: true,
-    tag: 'Highest Demand',
   },
-  {
-    title: 'Hybrid Inverters & Chargers',
-    subtitle: 'Pure sine wave solar and grid backup systems',
-    href: '/products?category=Switches',
-    image: '/images/generated/category_inverter_power_1790629195645.jpg',
-    featured: false,
-    tag: 'High Efficiency',
+  Switches: {
+    subtitle: 'Modular wall switches & architectural frames',
+    image: '/images/categories/switches-sockets.png',
   },
-  {
-    title: 'MCCB & Power Protection',
-    subtitle: 'Industrial circuit breakers, isolators & surge arresters',
-    href: '/products?category=MCCB%20%26%20Protection',
+  'MCCB & Protection': {
+    subtitle: 'Circuit breakers & safety protection systems',
     image: '/images/generated/category_protection_mccb_1790629206361.jpg',
-    featured: false,
-    tag: 'Certified Safety',
   },
-  {
-    title: 'Distribution Boards & Sockets',
-    subtitle: 'Heavy-duty power distribution panels & enclosures',
-    href: '/products?category=Distribution%20Boards',
-    image: '/images/generated/hero_battery_power_system_1790629169421.jpg',
-    featured: false,
-    tag: 'Commercial Grade',
+  'Distribution Boards': {
+    subtitle: 'Residential & commercial power enclosures',
+    image: '/images/generated/editorial_power_solutions.jpg',
   },
-];
+  Sockets: {
+    subtitle: 'Switched, twin & industrial power outlets',
+    image: '/images/categories/schneider-avatar-socket.jpg',
+  },
+  'Data Accessories': {
+    subtitle: 'Structured cabling & communication modules',
+    image: '/images/generated/category_inverter_power_1790629195645.jpg',
+  },
+  'Floor Sockets': {
+    subtitle: 'Recessed commercial floor power stations',
+    image: '/images/categories/appliances.jpg',
+  },
+  Isolators: {
+    subtitle: 'Heavy-duty panel disconnect isolators',
+    image: '/images/categories/charge-controller.jpg',
+  },
+};
 
-const CategoryGrid: React.FC = () => {
+const CategoryTile: React.FC<{
+  item: CategorySummaryItem;
+  meta: CategoryMeta;
+  index: number;
+}> = ({ item, meta, index }) => {
+  const [imgError, setImgError] = useState(false);
+
   return (
-    <section className="bg-slate-50 py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#CC0000]">
-              Engineered Product Categories
+    <motion.div
+      initial={{ y: 14 }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{
+        duration: DURATION_SECTION,
+        delay: staggerDelay(index),
+        ease: EASE_OUT_EXPO,
+      }}
+    >
+      <Link
+        href={`/products?category=${encodeURIComponent(item.name)}`}
+        className="group block rounded-lg transition-transform duration-150 ease-out active:scale-[0.985] focus-visible:outline-none"
+      >
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#F4FAF3]">
+          {!imgError ? (
+            <Image
+              src={meta.image}
+              alt={item.name}
+              fill
+              loading="lazy"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-[#F4FAF3] text-sm font-medium text-[#6B7280]">
+              {item.name}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Shop by Power &amp; Electrical System
-            </h2>
-            <p className="text-sm text-slate-500 mt-1 max-w-lg">
-              Explore specialized battery banks, solar inverters, and electrical protection built to meet standard Nigerian and international electrical codes.
-            </p>
-          </div>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#CC0000] hover:text-[#B30000] transition-colors shrink-0"
-          >
-            <span>View All Categories</span>
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-              <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
+          )}
         </div>
 
-        {/* Category Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categoriesData.map((cat, idx) => (
-            <Link
-              key={idx}
-              href={cat.href}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-slate-300"
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <h3 className="text-lg font-semibold tracking-tight text-[#111827] transition-colors duration-150 group-hover:text-[#25A85D] group-active:text-[#25A85D]">
+            {item.name}
+          </h3>
+          <div className="flex items-center gap-2 shrink-0 text-[#6B7280]">
+            {item.count > 0 && (
+              <span className="font-mono text-xs tabular-nums">
+                {item.count.toLocaleString()}
+              </span>
+            )}
+            <ArrowRight
+              aria-hidden="true"
+              className="h-4 w-4 text-[#25A85D] transition-transform duration-200 ease-out group-hover:translate-x-1"
+            />
+          </div>
+        </div>
+        <p className="mt-1 text-sm text-[#6B7280]">{meta.subtitle}</p>
+      </Link>
+    </motion.div>
+  );
+};
+
+const CategoryGrid: React.FC<CategoryGridProps> = ({ categorySummary = [] }) => {
+  const items = categorySummary.slice(0, 6);
+  if (items.length === 0) return null;
+
+  return (
+    <section
+      id="explore"
+      aria-labelledby="shop-by-category-heading"
+      className="bg-white py-20 sm:py-28 scroll-mt-24"
+    >
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <SectionReveal className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end lg:mb-14">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#25A85D]">
+              Shop by Category
+            </p>
+            <h2
+              id="shop-by-category-heading"
+              className="mt-2.5 text-balance text-3xl font-bold tracking-[-0.025em] text-[#111827] sm:text-4xl"
             >
-              {/* Category Image */}
-              <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-                <Image
-                  src={cat.image}
-                  alt={cat.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
-                
-                {/* Quiet tag */}
-                <div className="absolute top-3 left-3 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-bold text-slate-900 backdrop-blur-xs">
-                  {cat.tag}
-                </div>
-              </div>
+              Built around your installation.
+            </h2>
+          </div>
 
-              {/* Category Details */}
-              <div className="flex flex-1 flex-col justify-between p-5">
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-[#CC0000] transition-colors leading-snug">
-                    {cat.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                    {cat.subtitle}
-                  </p>
-                </div>
+          <Link
+            href="/products"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#1E293B] transition-colors duration-150 hover:text-[#25A85D] whitespace-nowrap self-start sm:self-auto active:opacity-80"
+          >
+            <span>Explore all categories</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
+          </Link>
+        </SectionReveal>
 
-                <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-[#CC0000]">
-                  <span>Explore Series</span>
-                  <svg
-                    width="14"
-                    height="14"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                    className="transition-transform group-hover:translate-x-1"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-              </div>
-            </Link>
-          ))}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item, idx) => {
+            const meta = CATEGORY_METADATA[item.name] ?? {
+              subtitle: `Explore ${item.name.toLowerCase()} in our live catalogue`,
+              image: '/images/generated/editorial_power_solutions.jpg',
+            };
+            return <CategoryTile key={item.name} item={item} meta={meta} index={idx} />;
+          })}
         </div>
       </div>
     </section>

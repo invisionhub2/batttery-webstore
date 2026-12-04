@@ -9,22 +9,35 @@ export interface IImageSearchService {
 }
 
 export class ImageSearchService implements IImageSearchService {
-  private readonly provider: ImageSearchProvider;
+  private readonly customProvider?: ImageSearchProvider;
 
   constructor(customProvider?: ImageSearchProvider) {
-    if (customProvider) {
-      this.provider = customProvider;
-    } else if (process.env.GOOGLE_SEARCH_API_KEY && process.env.GOOGLE_SEARCH_CX) {
-      this.provider = new GoogleCustomSearchProvider();
-    } else if (process.env.SERP_API_KEY || process.env.SERPER_API_KEY) {
-      this.provider = new SerpSearchProvider();
-    } else {
-      this.provider = new MockSearchProvider();
+    this.customProvider = customProvider;
+  }
+
+  private resolveProvider(): ImageSearchProvider {
+    if (this.customProvider) {
+      return this.customProvider;
     }
+    if (process.env.GOOGLE_SEARCH_API_KEY && process.env.GOOGLE_SEARCH_CX) {
+      return new GoogleCustomSearchProvider();
+    }
+    if (
+      process.env.SERPAPI_API_KEY?.trim() ||
+      process.env.SERP_API_KEY?.trim() ||
+      process.env.SERPER_API_KEY?.trim()
+    ) {
+      return new SerpSearchProvider();
+    }
+    if (process.env.VITEST === 'true') {
+      return new MockSearchProvider();
+    }
+    // In production without keys, SerpSearchProvider throws a clear missing-key error
+    return new SerpSearchProvider();
   }
 
   getProviderName(): string {
-    return this.provider.name;
+    return this.resolveProvider().name;
   }
 
   async search(query: string, options?: ImageSearchOptions): Promise<ImageCandidate[]> {
@@ -32,7 +45,7 @@ export class ImageSearchService implements IImageSearchService {
       return [];
     }
 
-    return await this.provider.search(query.trim(), options);
+    return await this.resolveProvider().search(query.trim(), options);
   }
 }
 

@@ -19,22 +19,20 @@ const NOISE_WORDS = new Set([
   'product',
 ]);
 
-/**
- * Normalizes and cleans individual token strings.
- */
 function cleanToken(token: string): string {
   return token.trim().replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
 }
 
 /**
- * Builds an optimal, high-signal image search query for an e-commerce product.
+ * Builds a high-signal image search query for a product using brand, name, SKU, and category.
  * Extracts catalog/part numbers (e.g. Legrand Cat. No. 0104 22 -> "Legrand 010422")
- * or forms a concise, high-relevance search query.
+ * or forms a deduplicated query from product attributes.
  */
 export function buildImageSearchQuery(product: Partial<Product>): string {
-  const brand = (product.brand ?? 'Legrand').trim();
+  const brand = (product.brand ?? '').trim();
   const name = (product.name ?? '').trim();
   const sku = (product.sku ?? '').trim();
+  const category = (product.category ?? '').trim();
   const subcategory = (product.subcategory ?? '').trim();
 
   // 1. Check for Cat. No. or catalog number (e.g. Cat. No. 0104 22 or 5733 71)
@@ -42,11 +40,11 @@ export function buildImageSearchQuery(product: Partial<Product>): string {
   if (catNoMatch && catNoMatch[1]) {
     const cleanNo = catNoMatch[1].replace(/[^0-9A-Za-z]/g, '').trim();
     if (cleanNo.length >= 4) {
-      return `${brand} ${cleanNo}`;
+      return `${brand || 'Legrand'} ${cleanNo}`.trim();
     }
   }
 
-  // 2. Otherwise build clean concise query from brand, clean name and subcategory
+  // 2. Otherwise build clean concise query from brand, name, SKU, category, subcategory
   const cleanName = name
     .replace(/\(.*?\)/g, '')
     .replace(/[-–—/]+/g, ' ')
@@ -76,10 +74,19 @@ export function buildImageSearchQuery(product: Partial<Product>): string {
 
   addTokens(cleanName);
 
-  if (subcategory && !seenLowerTokens.has(subcategory.toLowerCase())) {
+  // Preserve full SKU token cleanly (e.g. PHI-LED-12-CW) without splitting hyphens
+  if (sku && !seenLowerTokens.has(sku.toLowerCase())) {
+    seenLowerTokens.add(sku.toLowerCase());
+    collectedTokens.push(sku);
+  }
+
+  if (category) {
+    addTokens(category);
+  }
+
+  if (subcategory) {
     addTokens(subcategory);
   }
 
-  // Limit query to at most 6-7 tokens for optimal image search indexing
-  return collectedTokens.slice(0, 7).join(' ');
+  return collectedTokens.slice(0, 10).join(' ');
 }

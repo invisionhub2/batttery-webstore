@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { motion } from 'motion/react';
 
 interface CatalogProps {
   categoryOptions: {
@@ -14,36 +15,66 @@ interface CatalogProps {
 }
 
 export function Catalog({ categoryOptions, selected, onSelectCategory }: CatalogProps) {
+  const isAll = selected.length === 0;
+
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar scroll-smooth">
+    <div
+      role="tablist"
+      aria-label="Filter by product category"
+      className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar scroll-smooth"
+    >
       <button
+        type="button"
+        role="tab"
+        aria-selected={isAll}
         onClick={() => onSelectCategory?.(null)}
-        className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer ${
-          selected.length === 0
-            ? 'bg-[#CC0000] text-white shadow-red-900/20'
-            : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900'
+        className={`relative shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+          isAll
+            ? 'text-white'
+            : 'border border-[#D8EAD8] bg-white text-[#475569] hover:border-[#2ECC71] hover:text-[#111827]'
         }`}
       >
-        All Products
+        {isAll && (
+          <motion.span
+            layoutId="catalog-active-category"
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+            className="absolute inset-0 rounded-lg bg-[#1E293B]"
+          />
+        )}
+        <span className="relative z-10">All Products</span>
       </button>
 
       {categoryOptions.map((cat) => {
-        const isSelected = selected.includes(cat.value);
+        const isSelected = selected.length === 1 && selected[0] === cat.value;
+        const isMultiSelected = selected.length > 1 && selected.includes(cat.value);
         return (
           <button
             key={cat.id}
+            type="button"
+            role="tab"
+            aria-selected={isSelected || isMultiSelected}
             onClick={() => onSelectCategory?.(cat.value)}
-            className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer flex items-center gap-1.5 ${
-              isSelected
-                ? 'bg-[#CC0000] text-white shadow-red-900/20'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900'
+            className={`relative flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              isSelected || isMultiSelected
+                ? 'text-white'
+                : 'border border-[#D8EAD8] bg-white text-[#475569] hover:border-[#2ECC71] hover:text-[#111827]'
             }`}
           >
-            <span>{cat.name}</span>
+            {isSelected && (
+              <motion.span
+                layoutId="catalog-active-category"
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                className="absolute inset-0 rounded-lg bg-[#1E293B]"
+              />
+            )}
+            {isMultiSelected && (
+              <span className="absolute inset-0 rounded-lg bg-[#25A85D]" />
+            )}
+            <span className="relative z-10">{cat.name}</span>
             {cat.count > 0 && (
               <span
-                className={`text-[10px] font-semibold px-1.5 py-0.2 rounded-full tabular-nums ${
-                  isSelected ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-500'
+                className={`relative z-10 font-mono text-[11px] tabular-nums ${
+                  isSelected || isMultiSelected ? 'text-[#6BE89F]' : 'text-[#6B7280]'
                 }`}
               >
                 {cat.count}

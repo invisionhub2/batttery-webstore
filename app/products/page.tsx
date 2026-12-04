@@ -1,40 +1,57 @@
 import { fetchProducts } from '@/features/products/actions/get-products';
 import { ProductsView } from '@/features/products/views/product-views';
+import type { SortOption } from '@/features/products/types';
+
+export const dynamic = 'force-dynamic';
 
 interface ProductsPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
+function parseListParam(
+  single?: string | string[],
+  plural?: string | string[]
+): string[] {
+  if (typeof plural === 'string' && plural.trim()) {
+    return plural
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (typeof single === 'string' && single.trim()) {
+    return [single.trim()];
+  }
+  return [];
+}
+
 export default async function ProductPage({ searchParams }: ProductsPageProps) {
   const resolved = await searchParams;
   const search = typeof resolved.search === 'string' ? resolved.search : '';
-  const category = typeof resolved.category === 'string' ? resolved.category : undefined;
-  const brand = typeof resolved.brand === 'string' ? resolved.brand : undefined;
-  const minPrice = typeof resolved.minPrice === 'string' ? Number(resolved.minPrice) : undefined;
-  const maxPrice = typeof resolved.maxPrice === 'string' ? Number(resolved.maxPrice) : undefined;
-  const sort = typeof resolved.sort === 'string' ? resolved.sort : undefined;
+  const initialCategories = parseListParam(resolved.category, resolved.categories);
+  const initialSubcategories = parseListParam(resolved.subcategory, resolved.subcategories);
+  const initialSeries = parseListParam(undefined, resolved.series);
+  const initialBrands = parseListParam(resolved.brand, resolved.brands);
+  const initialInStockOnly = resolved.inStock === 'true';
+  const rawSort = typeof resolved.sort === 'string' ? resolved.sort : undefined;
+  const initialSort: SortOption =
+    rawSort === 'newest' || rawSort === 'name-asc' || rawSort === 'rating'
+      ? rawSort
+      : 'popular';
 
-  // Server-side filtered fetch based on URL params
-  const [{ error, product }, allResult] = await Promise.all([
-    fetchProducts({
-      search,
-      category,
-      brand,
-      minPrice,
-      maxPrice,
-      sort,
-    }),
-    fetchProducts(), // for options generation
-  ]);
+  const allResult = await fetchProducts();
 
   return (
     <ProductsView
-      initialError={error as string}
-      initialProducts={product}
+      initialError={allResult.error ?? undefined}
+      initialProducts={allResult.product}
       allProducts={allResult.product}
       initialSearch={search}
-      initialCategory={category}
-      initialBrand={brand}
+      initialCategories={initialCategories}
+      initialSubcategories={initialSubcategories}
+      initialSeries={initialSeries}
+      initialBrands={initialBrands}
+      initialInStockOnly={initialInStockOnly}
+      initialSort={initialSort}
     />
   );
 }

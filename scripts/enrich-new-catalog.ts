@@ -158,9 +158,8 @@ async function main() {
   for (let i = 0; i < SEED_SOURCES.length; i++) {
     const item = SEED_SOURCES[i];
     try {
-      const publicId = `catalog/${item.key}`;
       const uploadRes = await cloudinary.uploader.upload(item.url, {
-        folder: 'products',
+        folder: 'products/catalog',
         public_id: item.key,
         overwrite: true,
       });
@@ -185,7 +184,19 @@ async function main() {
   console.log(`\nSuccessfully provisioned ${Object.keys(uploadedMap).length} master images in Cloudinary.\n`);
 
   // 2. Connect to PostgreSQL
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  const dbUrl = process.env.DATABASE_URL || '';
+  if (!dbUrl) {
+    throw new Error('DATABASE_URL environment variable is not set.');
+  }
+  const requiresSsl =
+    dbUrl.includes('supabase.com') ||
+    dbUrl.includes('sslmode=require') ||
+    process.env.DATABASE_SSL === 'true';
+
+  const client = new Client({
+    connectionString: dbUrl,
+    ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
   await client.connect();
 
   try {

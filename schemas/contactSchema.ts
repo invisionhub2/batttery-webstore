@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 export const contactSubjectValues = [
+  'product',
   'general',
-  'order',
   'installation',
   'warranty',
   'partnership',
@@ -32,7 +32,7 @@ export const contactSchema = z.object({
     .string()
     .trim()
     .min(10, 'Message must be at least 10 characters.')
-    .max(1000, 'Message must be 1000 characters or less.'),
+    .max(1500, 'Message must be 1500 characters or less.'),
 });
 
 export type ContactFormData = z.infer<typeof contactSchema>;
@@ -41,6 +41,6 @@ export const contactDefaultValues: ContactFormData = {
   name: '',
   email: '',
   phone: '',
-  subject: 'general',
+  subject: 'product',
   message: '',
 };

@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+import { SmoothAccordion } from '@/components/motion/MotionPrimitives';
 
 export interface FilterState {
   categories: string[];
   subcategories: string[];
   series: string[];
   brands: string[];
-  priceMin: number;
-  priceMax: number;
   rating: number | null;
   inStockOnly: boolean;
 }
@@ -34,39 +34,35 @@ const FilterSection: React.FC<{
   title: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
-  badge?: number;
-}> = ({ title, children, defaultOpen = true, badge }) => {
+  activeCount?: number;
+}> = ({ title, children, defaultOpen = true, activeCount }) => {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b border-slate-200/80 pb-4 mb-4 last:border-b-0 last:mb-0 last:pb-0">
+    <div className="border-b border-[#E7F0E7] pb-4 mb-4 last:border-b-0 last:mb-0 last:pb-0">
       <button
-        onClick={() => setOpen(!open)}
-        className="flex items-center justify-between w-full text-left py-1 text-xs font-bold uppercase tracking-wider text-slate-800 hover:text-[#CC0000] transition-colors cursor-pointer"
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between py-1 text-left text-xs font-semibold text-[#111827] transition-colors hover:text-[#25A85D] cursor-pointer"
       >
         <span className="flex items-center gap-2">
-          {title}
-          {badge !== undefined && badge > 0 && (
-            <span className="bg-[#CC0000] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
-              {badge}
+          <span>{title}</span>
+          {activeCount !== undefined && activeCount > 0 && (
+            <span className="font-mono text-[11px] font-semibold text-[#25A85D] tabular-nums">
+              ({activeCount})
             </span>
           )}
         </span>
-        <svg
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          viewBox="0 0 24 24"
-          className={`transform transition-transform duration-200 text-slate-400 ${
-            open ? 'rotate-180' : 'rotate-0'
+        <ChevronDown
+          className={`h-4 w-4 text-[#6B7280] transition-transform duration-200 ${
+            open ? 'rotate-180 text-[#25A85D]' : ''
           }`}
-        >
-          <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        />
       </button>
-      {open && <div className="mt-3">{children}</div>}
+      <SmoothAccordion isOpen={open}>
+        <div className="mt-2.5">{children}</div>
+      </SmoothAccordion>
     </div>
   );
 };
@@ -77,33 +73,33 @@ const CheckItem: React.FC<{
   count?: number;
   onChange: () => void;
 }> = ({ label, checked, count, onChange }) => (
-  <label className="flex items-center gap-2.5 cursor-pointer py-1 group select-none">
-    <div
-      onClick={onChange}
-      className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+  <button
+    type="button"
+    role="checkbox"
+    aria-checked={checked}
+    onClick={onChange}
+    className="group flex w-full items-center gap-2.5 rounded-md px-1.5 py-1.5 text-left transition-colors hover:bg-[#F4FAF3] cursor-pointer select-none"
+  >
+    <span
+      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150 ${
         checked
-          ? 'bg-[#CC0000] border-[#CC0000]'
-          : 'bg-white border-slate-300 group-hover:border-slate-400'
+          ? 'border-[#25A85D] bg-[#25A85D] text-white'
+          : 'border-[#BDD8BD] bg-white group-hover:border-[#25A85D]'
       }`}
     >
-      {checked && (
-        <svg width="10" height="10" fill="none" stroke="#FFFFFF" strokeWidth="3" viewBox="0 0 24 24">
-          <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </div>
+      {checked && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+    </span>
     <span
-      onClick={onChange}
-      className={`text-xs flex-1 truncate transition-colors ${
-        checked ? 'font-bold text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+      className={`flex-1 truncate text-xs transition-colors ${
+        checked ? 'font-semibold text-[#111827]' : 'text-[#475569] group-hover:text-[#111827]'
       }`}
     >
       {label}
     </span>
     {count !== undefined && (
-      <span className="text-[11px] font-medium text-slate-400 tabular-nums">({count})</span>
+      <span className="font-mono text-[11px] text-[#6B7280] tabular-nums">{count}</span>
     )}
-  </label>
+  </button>
 );
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({
@@ -112,11 +108,9 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   categories = [],
   subcategories = [],
   series = [],
+  brands = [],
   className = '',
 }) => {
-  const [priceMin, setPriceMin] = useState(String(filters.priceMin || 0));
-  const [priceMax, setPriceMax] = useState(String(filters.priceMax || 1000000));
-
   const toggleCategory = (val: string) => {
     const list = filters.categories || [];
     const updated = list.includes(val) ? list.filter((c) => c !== val) : [...list, val];
@@ -135,14 +129,10 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     onChange({ ...filters, series: updated });
   };
 
-  const applyPrice = () => {
-    const min = Math.max(0, parseInt(priceMin, 10) || 0);
-    const max = Math.max(min, parseInt(priceMax, 10) || 1000000);
-    onChange({
-      ...filters,
-      priceMin: min,
-      priceMax: max,
-    });
+  const toggleBrand = (val: string) => {
+    const list = filters.brands || [];
+    const updated = list.includes(val) ? list.filter((b) => b !== val) : [...list, val];
+    onChange({ ...filters, brands: updated });
   };
 
   const activeFiltersCount =
@@ -150,19 +140,14 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
     (filters.subcategories?.length || 0) +
     (filters.series?.length || 0) +
     (filters.brands?.length || 0) +
-    (filters.inStockOnly ? 1 : 0) +
-    (filters.priceMin > 0 || (filters.priceMax && filters.priceMax < 1000000) ? 1 : 0);
+    (filters.inStockOnly ? 1 : 0);
 
   const resetAll = () => {
-    setPriceMin('0');
-    setPriceMax('1000000');
     onChange({
       categories: [],
       subcategories: [],
       series: [],
       brands: [],
-      priceMin: 0,
-      priceMax: 1000000,
       rating: null,
       inStockOnly: false,
     });
@@ -170,32 +155,35 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   return (
     <aside
-      className={`bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs ${className}`}
+      className={`rounded-xl border border-[#D8EAD8] bg-white p-5 ${className}`}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200">
+      <div className="mb-4 flex items-center justify-between border-b border-[#E7F0E7] pb-3.5">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-extrabold text-slate-900 tracking-tight">Catalog Filters</span>
+          <span className="text-sm font-bold tracking-tight text-[#111827]">Filters</span>
           {activeFiltersCount > 0 && (
-            <span className="bg-[#CC0000] text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
-              {activeFiltersCount}
+            <span className="font-mono text-xs font-semibold text-[#25A85D] tabular-nums">
+              · {activeFiltersCount} active
             </span>
           )}
         </div>
         {activeFiltersCount > 0 && (
           <button
+            type="button"
             onClick={resetAll}
-            className="text-xs font-bold text-[#CC0000] hover:text-[#990000] transition-colors cursor-pointer"
+            className="text-xs font-semibold text-[#25A85D] transition-colors hover:text-[#1B8247] hover:underline cursor-pointer"
           >
-            Clear All
+            Reset
           </button>
         )}
       </div>
 
-      {/* ── 1. CATEGORIES ── */}
       {categories.length > 0 && (
-        <FilterSection title="Product Category" defaultOpen={true} badge={filters.categories?.length}>
-          <div className="space-y-0.5 max-h-56 overflow-y-auto pr-1">
+        <FilterSection
+          title="Category"
+          defaultOpen={true}
+          activeCount={filters.categories?.length}
+        >
+          <div className="max-h-60 space-y-0.5 overflow-y-auto pr-1">
             {categories.map((cat) => (
               <CheckItem
                 key={cat.id}
@@ -209,10 +197,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </FilterSection>
       )}
 
-      {/* ── 2. SERIES & COLLECTIONS ── */}
       {series.length > 0 && (
-        <FilterSection title="Series & Range" defaultOpen={true} badge={filters.series?.length}>
-          <div className="space-y-0.5 max-h-52 overflow-y-auto pr-1">
+        <FilterSection
+          title="Series & Range"
+          defaultOpen={true}
+          activeCount={filters.series?.length}
+        >
+          <div className="max-h-52 space-y-0.5 overflow-y-auto pr-1">
             {series.map((s) => (
               <CheckItem
                 key={s.id}
@@ -226,10 +217,13 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </FilterSection>
       )}
 
-      {/* ── 3. SUBCATEGORIES ── */}
       {subcategories.length > 0 && (
-        <FilterSection title="Subcategory" defaultOpen={false} badge={filters.subcategories?.length}>
-          <div className="space-y-0.5 max-h-60 overflow-y-auto pr-1">
+        <FilterSection
+          title="Subcategory"
+          defaultOpen={false}
+          activeCount={filters.subcategories?.length}
+        >
+          <div className="max-h-60 space-y-0.5 overflow-y-auto pr-1">
             {subcategories.map((sub) => (
               <CheckItem
                 key={sub.id}
@@ -243,82 +237,33 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </FilterSection>
       )}
 
-      {/* ── 4. PRICE RANGE ── */}
-      <FilterSection title="Price Range (₦)" defaultOpen={false}>
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-[10px] font-semibold text-slate-400 block mb-1">MIN</label>
-              <input
-                type="number"
-                value={priceMin}
-                onChange={(e) => setPriceMin(e.target.value)}
-                onBlur={applyPrice}
-                placeholder="0"
-                className="w-full text-xs font-semibold px-2.5 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#CC0000] tabular-nums"
+      {brands.length > 0 && (
+        <FilterSection title="Brand" defaultOpen={false} activeCount={filters.brands?.length}>
+          <div className="max-h-52 space-y-0.5 overflow-y-auto pr-1">
+            {brands.map((brand) => (
+              <CheckItem
+                key={brand.id}
+                label={brand.name}
+                checked={(filters.brands || []).includes(brand.value)}
+                count={brand.count}
+                onChange={() => toggleBrand(brand.value)}
               />
-            </div>
-            <div>
-              <label className="text-[10px] font-semibold text-slate-400 block mb-1">MAX</label>
-              <input
-                type="number"
-                value={priceMax}
-                onChange={(e) => setPriceMax(e.target.value)}
-                onBlur={applyPrice}
-                placeholder="1000000"
-                className="w-full text-xs font-semibold px-2.5 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#CC0000] tabular-nums"
-              />
-            </div>
+            ))}
           </div>
+        </FilterSection>
+      )}
 
-          {/* Quick presets */}
-          <div className="flex flex-col gap-1.5 pt-1">
-            {[
-              { label: 'Under ₦10,000', min: 0, max: 10000 },
-              { label: '₦10,000 — ₦50,000', min: 10000, max: 50000 },
-              { label: '₦50,000 — ₦150,000', min: 50000, max: 150000 },
-              { label: '₦150,000 — ₦500,000', min: 150000, max: 500000 },
-              { label: 'Above ₦500,000', min: 500000, max: 1000000 },
-            ].map((range) => {
-              const active = filters.priceMin === range.min && filters.priceMax === range.max;
-              return (
-                <button
-                  key={range.label}
-                  onClick={() => {
-                    setPriceMin(String(range.min));
-                    setPriceMax(String(range.max));
-                    onChange({ ...filters, priceMin: range.min, priceMax: range.max });
-                  }}
-                  className={`text-left text-xs py-1 px-2 rounded-md transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-red-50 text-[#CC0000] font-bold'
-                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  {range.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </FilterSection>
-
-      {/* ── 5. AVAILABILITY ── */}
-      <FilterSection title="Availability" defaultOpen={false}>
+      <FilterSection
+        title="Availability"
+        defaultOpen={true}
+        activeCount={filters.inStockOnly ? 1 : 0}
+      >
         <CheckItem
           label="In Stock Only"
           checked={Boolean(filters.inStockOnly)}
           onChange={() => onChange({ ...filters, inStockOnly: !filters.inStockOnly })}
         />
       </FilterSection>
-
-      {/* Apply Button */}
-      <button
-        onClick={applyPrice}
-        className="w-full mt-2 py-2.5 bg-slate-900 hover:bg-[#CC0000] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
-      >
-        Apply Price Range
-      </button>
     </aside>
   );
 };
