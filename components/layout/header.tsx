@@ -26,12 +26,12 @@ export interface HeaderCategoryItem {
 }
 
 const DEFAULT_CATEGORIES: HeaderCategoryItem[] = [
-  { name: 'Accessories', count: 0 },
   { name: 'Switches', count: 0 },
-  { name: 'MCCB & Protection', count: 0 },
   { name: 'Distribution Boards', count: 0 },
+  { name: 'MCCB & Protection', count: 0 },
   { name: 'Sockets', count: 0 },
   { name: 'Data Accessories', count: 0 },
+  { name: 'Accessories', count: 0 },
   { name: 'Floor Sockets', count: 0 },
   { name: 'Isolators', count: 0 },
 ];

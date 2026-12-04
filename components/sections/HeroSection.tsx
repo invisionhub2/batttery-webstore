@@ -88,8 +88,8 @@ const HeroSection: React.FC = () => {
               transition={{ duration: 0.38, delay: 0.06, ease: EASE_OUT_EXPO }}
               className="mt-5 max-w-md text-base leading-relaxed text-slate-300 sm:mt-6 sm:text-lg"
             >
-              Discover quality batteries and power solutions for your home, business and everyday
-              energy needs.
+              Discover quality switches, batteries, and power solutions for your home, business and
+              everyday energy needs.
             </motion.p>
 
             <motion.div

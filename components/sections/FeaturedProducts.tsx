@@ -19,7 +19,9 @@ interface FeaturedProductsProps {
   error?: string | null;
 }
 
-type FeaturedTab = 'all' | 'accessories' | 'switches' | 'protection';
+type FeaturedTab = 'all' | 'switches' | 'batteries' | 'accessories';
+
+const BATTERY_POWER_PATTERN = /\b(battery|batteries|inverter|ups|solar|backup|charger|power\s*supply)\b/i;
 
 const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   products = [],
@@ -30,26 +32,32 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   const displayTotal = totalProducts ?? products.length;
 
   const tabs: Array<{ id: FeaturedTab; label: string }> = [
-    { id: 'all', label: `All (${displayTotal.toLocaleString()})` },
+    { id: 'all', label: `Featured (${displayTotal.toLocaleString()})` },
+    { id: 'switches', label: 'Switches' },
+    { id: 'batteries', label: 'Batteries & Power' },
     { id: 'accessories', label: 'Accessories' },
-    { id: 'switches', label: 'Switches & Sockets' },
-    { id: 'protection', label: 'MCCB & Panels' },
   ];
 
   const displayList = useMemo(() => {
+    if (activeTab === 'all') {
+      // Server already curated the first 8 items: Switches, Batteries/Power, and a few Accessories
+      return products.slice(0, 8);
+    }
     const filtered = products.filter((p) => {
-      if (activeTab === 'all') return true;
       const cat = (p.category || '').toLowerCase();
-      if (activeTab === 'accessories') return cat.includes('accessories');
-      if (activeTab === 'switches') return cat.includes('switch') || cat.includes('socket');
-      if (activeTab === 'protection') {
+      const name = p.name || '';
+      if (activeTab === 'switches') return cat.includes('switch');
+      if (activeTab === 'batteries') {
         return (
+          BATTERY_POWER_PATTERN.test(cat) ||
+          BATTERY_POWER_PATTERN.test(name) ||
           cat.includes('mccb') ||
           cat.includes('protection') ||
-          cat.includes('isolator') ||
-          cat.includes('board')
+          cat.includes('board') ||
+          cat.includes('isolator')
         );
       }
+      if (activeTab === 'accessories') return cat === 'accessories';
       return true;
     });
     return filtered.slice(0, 8);

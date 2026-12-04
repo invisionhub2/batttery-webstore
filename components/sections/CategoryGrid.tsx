@@ -26,40 +26,73 @@ interface CategoryMeta {
   image: string;
 }
 
+const CATEGORY_PRIORITY = [
+  'Switches',
+  'Batteries',
+  'Solar Batteries',
+  'Lithium Batteries',
+  'Distribution Boards',
+  'MCCB & Protection',
+  'Sockets',
+  'Data Accessories',
+  'Accessories',
+  'Floor Sockets',
+  'Isolators',
+];
+
 const CATEGORY_METADATA: Record<string, CategoryMeta> = {
-  Accessories: {
-    subtitle: 'Power hardware, plates & mounting essentials',
-    image: '/images/generated/category_lithium_batteries_1790629180953.jpg',
-  },
   Switches: {
     subtitle: 'Modular wall switches & architectural frames',
-    image: '/images/categories/switches-sockets.png',
+    image: '/images/generated/category_switches_hd.jpg',
   },
-  'MCCB & Protection': {
-    subtitle: 'Circuit breakers & safety protection systems',
-    image: '/images/generated/category_protection_mccb_1790629206361.jpg',
+  Batteries: {
+    subtitle: 'Lithium, inverter, solar & backup power storage',
+    image: '/images/generated/category_lithium_batteries_1790629180953.jpg',
   },
   'Distribution Boards': {
-    subtitle: 'Residential & commercial power enclosures',
-    image: '/images/generated/editorial_power_solutions.jpg',
+    subtitle: 'Battery backup & power distribution enclosures',
+    image: '/images/generated/category_lithium_batteries_1790629180953.jpg',
+  },
+  'MCCB & Protection': {
+    subtitle: 'Circuit breakers, battery & load protection',
+    image: '/images/generated/category_protection_mccb_1790629206361.jpg',
   },
   Sockets: {
     subtitle: 'Switched, twin & industrial power outlets',
-    image: '/images/categories/schneider-avatar-socket.jpg',
+    image: '/images/generated/category_sockets_hd.jpg',
   },
   'Data Accessories': {
-    subtitle: 'Structured cabling & communication modules',
+    subtitle: 'USB chargers, RJ45 data & communication ports',
+    image: '/images/generated/category_data_hd.jpg',
+  },
+  Accessories: {
+    subtitle: 'Power hardware, plates & mounting essentials',
     image: '/images/generated/category_inverter_power_1790629195645.jpg',
   },
   'Floor Sockets': {
     subtitle: 'Recessed commercial floor power stations',
-    image: '/images/categories/appliances.jpg',
+    image: '/images/generated/category_sockets_hd.jpg',
   },
   Isolators: {
     subtitle: 'Heavy-duty panel disconnect isolators',
-    image: '/images/categories/charge-controller.jpg',
+    image: '/images/generated/category_protection_mccb_1790629206361.jpg',
   },
 };
+
+function sortByCategoryPriority(list: CategorySummaryItem[]): CategorySummaryItem[] {
+  return [...list].sort((a, b) => {
+    const ia = CATEGORY_PRIORITY.findIndex(
+      (name) => name.toLowerCase() === a.name.toLowerCase()
+    );
+    const ib = CATEGORY_PRIORITY.findIndex(
+      (name) => name.toLowerCase() === b.name.toLowerCase()
+    );
+    const rankA = ia === -1 ? 999 : ia;
+    const rankB = ib === -1 ? 999 : ib;
+    if (rankA !== rankB) return rankA - rankB;
+    return b.count - a.count;
+  });
+}
 
 const CategoryTile: React.FC<{
   item: CategorySummaryItem;
@@ -124,7 +157,7 @@ const CategoryTile: React.FC<{
 };
 
 const CategoryGrid: React.FC<CategoryGridProps> = ({ categorySummary = [] }) => {
-  const items = categorySummary.slice(0, 6);
+  const items = sortByCategoryPriority(categorySummary).slice(0, 6);
   if (items.length === 0) return null;
 
   return (

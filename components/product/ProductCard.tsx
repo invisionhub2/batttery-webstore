@@ -9,24 +9,36 @@ import { Product } from '@/database/types';
 import { ProductEnquiryModal } from './ProductEnquiryModal';
 import { EASE_OUT_EXPO } from '@/components/motion/MotionPrimitives';
 
+export function enhanceProductImageUrl(url: string): string {
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith('https://res.cloudinary.com/') &&
+    trimmed.includes('/image/upload/') &&
+    !trimmed.includes('/image/upload/f_auto')
+  ) {
+    return trimmed.replace('/image/upload/', '/image/upload/f_auto,q_auto:best,c_limit,w_1000/');
+  }
+  return trimmed;
+}
+
 export function getProductImages(product: Product): string[] {
   if (!product.images) return [];
   if (Array.isArray(product.images)) {
-    return (product.images as unknown[]).filter(
-      (item): item is string => typeof item === 'string' && item.trim().length > 0
-    );
+    return (product.images as unknown[])
+      .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+      .map(enhanceProductImageUrl);
   }
   if (typeof product.images === 'string') {
     try {
       const parsed = JSON.parse(product.images);
       if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (item): item is string => typeof item === 'string' && item.trim().length > 0
-        );
+        return parsed
+          .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+          .map(enhanceProductImageUrl);
       }
     } catch {
       const trimmed = product.images.trim();
-      if (trimmed) return [trimmed];
+      if (trimmed) return [enhanceProductImageUrl(trimmed)];
     }
   }
   return [];
@@ -99,7 +111,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
           className={`group flex flex-col items-start gap-4 rounded-xl border border-[#D8EAD8] bg-white p-4 transition-all duration-200 hover:border-[#2ECC71] hover:shadow-[0_10px_24px_-12px_rgba(17,24,39,0.12)] sm:flex-row sm:items-center ${className}`}
         >
-          <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-lg border border-[#E7F0E7] bg-[#F7FBF7] sm:h-28 sm:w-32">
+          <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-lg border border-[#E7F0E7] bg-white sm:h-28 sm:w-32">
             <Link href={productHref} className="relative block h-full w-full">
               {imageUrl && !imageError ? (
                 <Image
@@ -210,10 +222,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
         className={`group flex h-full flex-col overflow-hidden rounded-xl border border-[#D8EAD8] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.03)] transition-all duration-250 hover:-translate-y-[3px] hover:border-[#2ECC71] hover:shadow-[0_14px_30px_-12px_rgba(17,24,39,0.12),0_4px_10px_-4px_rgba(37,168,93,0.08)] ${className}`}
       >
-        {/* Clean neutral image stage */}
+        {/* Crisp pure-white gallery stage so manufacturer cutouts blend seamlessly */}
         <Link
           href={productHref}
-          className="relative block aspect-[4/3] w-full overflow-hidden border-b border-[#E7F0E7] bg-[#F7FBF7]"
+          className="relative block aspect-[4/3] w-full overflow-hidden border-b border-[#EDF3ED] bg-white"
         >
           {imageUrl && !imageError ? (
             <>
