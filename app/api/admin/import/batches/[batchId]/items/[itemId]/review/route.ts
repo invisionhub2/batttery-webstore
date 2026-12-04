@@ -327,6 +327,7 @@ export async function POST(
       { status: 400 }
     );
   } catch (error) {
+    console.error(`[AdminReviewRoute] Error processing review action for item ${itemId}:`, error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to process image review action.' },
       { status: 500 }

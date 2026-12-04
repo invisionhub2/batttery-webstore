@@ -488,6 +488,20 @@ export async function createStagedImportBatch(
 }
 
 /**
+ * Normalizes and formats a confidence score to 4 decimal places (0.0000 - 1.0000).
+ * Prevents PostgreSQL numeric(5, 4) overflow errors where values must be strictly < 10.
+ */
+export function formatConfidenceScore(score: number | string | null | undefined): string {
+  if (score === null || score === undefined || score === '') return '0.0000';
+  const num = typeof score === 'number' ? score : parseFloat(String(score));
+  if (isNaN(num)) return '0.0000';
+  // Confidence scorers produce 0..100 percentages. Normalize to 0..1 ratio.
+  const normalized = num > 1 ? num / 100 : num;
+  const clamped = Math.min(1, Math.max(0, normalized));
+  return clamped.toFixed(4);
+}
+
+/**
  * Enriches a SINGLE staged import_batch_item using the existing image-search pipeline
  * and Cloudinary service. Never modifies the live products table!
  */
@@ -552,6 +566,13 @@ export async function enrichStagedBatchItem(
     archivedAt: null,
   } as Product;
 
+  let chosenCandidateUrl: string | null = null;
+  let finalUrl: string | null = item.candidateImageUrl;
+  let cloudinaryPublicId: string | null = item.cloudinaryPublicId;
+  let cloudinaryAssetId: string | null = item.cloudinaryAssetId;
+  let cloudinaryResourceType = item.cloudinaryResourceType || 'image';
+  const providerName = defaultImageSearchService.getProviderName();
+
   try {
     const query = buildImageSearchQuery(syntheticProduct);
     if (!query) {
@@ -614,14 +635,25 @@ export async function enrichStagedBatchItem(
       }
     }
 
-    let finalUrl = chosen.candidate.imageUrl;
-    let cloudinaryPublicId: string | null = null;
-    let cloudinaryAssetId: string | null = null;
-    let cloudinaryResourceType = 'image';
-    const providerName = defaultImageSearchService.getProviderName();
+    chosenCandidateUrl = chosen.candidate.imageUrl;
+    finalUrl = chosen.candidate.imageUrl;
 
-    // Upload to Cloudinary staging folder when configured
-    if (isCloudinaryConfigured()) {
+    // Reuse existing Cloudinary asset if candidate matches previously uploaded asset
+    // (e.g. if previous DB update failed after upload, or on re-enrichment of the same source image)
+    const canReuseExistingAsset =
+      Boolean(item.cloudinaryPublicId) &&
+      Boolean(item.candidateImageUrl) &&
+      (item.imageSourceUrl === chosen.candidate.imageUrl ||
+        item.candidateImageUrl === chosen.candidate.imageUrl ||
+        (item.candidateImageUrl?.includes('res.cloudinary.com') && item.imageSourceUrl === chosen.candidate.imageUrl));
+
+    if (canReuseExistingAsset && item.candidateImageUrl && item.cloudinaryPublicId) {
+      // Reuse already uploaded Cloudinary asset without duplicating
+      finalUrl = item.candidateImageUrl;
+      cloudinaryPublicId = item.cloudinaryPublicId;
+      cloudinaryAssetId = item.cloudinaryAssetId ?? null;
+      cloudinaryResourceType = item.cloudinaryResourceType || 'image';
+    } else if (isCloudinaryConfigured()) {
       const safeSku = normalizeSlug(item.sku || item.id) || item.id;
       const uploadRes = await cloudinaryService.upload({
         file: chosen.candidate.imageUrl,
@@ -629,27 +661,28 @@ export async function enrichStagedBatchItem(
         publicId: `candidate-${Date.now()}`,
         overwrite: true,
       });
-      finalUrl = uploadRes.secureUrl;
-      cloudinaryPublicId = uploadRes.publicId;
-      cloudinaryAssetId = uploadRes.assetId ?? null;
-      cloudinaryResourceType = uploadRes.resourceType || 'image';
+        finalUrl = uploadRes.secureUrl;
+        cloudinaryPublicId = uploadRes.publicId;
+        cloudinaryAssetId = uploadRes.assetId ?? null;
+        cloudinaryResourceType = uploadRes.resourceType || 'image';
 
-      // Schedule cleanup of any previous staging Cloudinary asset replaced during retry
-      if (item.cloudinaryPublicId && item.cloudinaryPublicId !== cloudinaryPublicId) {
-        await enqueueAssetCleanupJobs([
-          {
-            cloudinaryPublicId: item.cloudinaryPublicId,
-            cloudinaryAssetId: item.cloudinaryAssetId,
-            resourceType: item.cloudinaryResourceType,
-            secureUrl: item.candidateImageUrl,
-            reason: 'IMAGE_REPLACED',
-            sourceProductSku: item.sku,
-          },
-        ]);
+        // Schedule cleanup of any previous staging Cloudinary asset replaced during retry
+        if (item.cloudinaryPublicId && item.cloudinaryPublicId !== cloudinaryPublicId) {
+          await enqueueAssetCleanupJobs([
+            {
+              cloudinaryPublicId: item.cloudinaryPublicId,
+              cloudinaryAssetId: item.cloudinaryAssetId,
+              resourceType: item.cloudinaryResourceType,
+              secureUrl: item.candidateImageUrl,
+              reason: 'IMAGE_REPLACED',
+              sourceProductSku: item.sku,
+            },
+          ]);
+        }
       }
-    }
 
-    const scoreStr = chosen.confidence.score.toFixed(4);
+    // Normalize confidence score between 0.0000 and 1.0000 for numeric(5, 4)
+    const scoreStr = formatConfidenceScore(chosen.confidence.score);
 
     await db
       .update(importBatchItemsTable)
@@ -676,22 +709,54 @@ export async function enrichStagedBatchItem(
       confidenceScore: scoreStr,
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Image enrichment failed.';
+    const rawMessage = err instanceof Error ? err.message : String(err);
+    console.error(
+      `[AdminEnrichment] Failed enrichment for item ${item.id} (${item.sku}):`,
+      err
+    );
+
+    let safeMessage = 'Image enrichment failed.';
+    if (rawMessage.includes('numeric field overflow')) {
+      safeMessage = 'Database error: confidence score exceeded allowed precision.';
+    } else if (rawMessage.includes('ECONNREFUSED') || rawMessage.includes('connect')) {
+      safeMessage = 'Database connection error during enrichment.';
+    } else if (rawMessage) {
+      safeMessage = `Enrichment error: ${rawMessage.slice(0, 160)}`;
+    }
+
+    // Persist error status while retaining any successfully uploaded Cloudinary asset so retry reuses it
     await db
       .update(importBatchItemsTable)
       .set({
         enrichmentStatus: 'FAILED',
-        enrichmentError: message,
+        enrichmentError: safeMessage,
+        ...(cloudinaryPublicId
+          ? {
+              candidateImageUrl: finalUrl,
+              cloudinaryPublicId,
+              cloudinaryAssetId,
+              cloudinaryResourceType,
+              imageSource: providerName,
+              imageSourceUrl: chosenCandidateUrl ?? item.imageSourceUrl,
+            }
+          : {}),
         updatedAt: new Date(),
       })
-      .where(eq(importBatchItemsTable.id, item.id));
+      .where(eq(importBatchItemsTable.id, item.id))
+      .catch((updateErr) => {
+        console.error(
+          `[AdminEnrichment] Secondary failure updating FAILED status for item ${item.id}:`,
+          updateErr
+        );
+      });
+
     return {
       itemId: item.id,
       sku: item.sku,
       status: 'FAILED',
-      candidateImageUrl: item.candidateImageUrl,
+      candidateImageUrl: finalUrl || item.candidateImageUrl,
       confidenceScore: item.confidenceScore,
-      error: message,
+      error: safeMessage,
     };
   }
 }
@@ -1005,7 +1070,7 @@ export async function publishApprovedBatch(batchId: string): Promise<PublishBatc
         cloudinaryUrl: approvedImageUrl,
         sourceUrl: item.imageSourceUrl || approvedImageUrl,
         source: item.imageSource || 'admin-batch-import',
-        confidenceScore: item.confidenceScore || '1.0000',
+        confidenceScore: formatConfidenceScore(item.confidenceScore || '1.0000'),
         status: 'UPLOADED',
         altText: item.name.trim(),
         sortOrder: 0,

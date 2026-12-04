@@ -127,6 +127,7 @@ export async function POST(
       batch: updatedBatch,
     });
   } catch (error) {
+    console.error(`[AdminEnrichmentRoute] Fatal error during batch ${batchId} enrichment:`, error);
     await recomputeBatchCounters(batchId, 'FAILED').catch(() => {});
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Batch enrichment failed.' },
