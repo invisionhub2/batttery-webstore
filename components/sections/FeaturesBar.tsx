@@ -29,9 +29,9 @@ const trustFeatures = [
 ];
 
 const FeaturesBar: React.FC = () => (
-  <section className="border-b border-[#E7DCDC] bg-white">
+  <section className="border-b border-[#E7F0E7] bg-white">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 divide-y divide-[#F1E8E8] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div className="grid grid-cols-1 divide-y divide-[#E8F1E8] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
         {trustFeatures.map(({ Icon, title, subtitle }, i) => (
           <motion.div
             key={title}
@@ -41,7 +41,7 @@ const FeaturesBar: React.FC = () => (
             transition={{ duration: 0.38, delay: i * 0.04, ease: EASE_OUT_EXPO }}
             className="flex items-start gap-3.5 py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F6F2F2] text-[#B91C1C] border border-[#E7DCDC]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F0F6F0] text-[#25A85D] border border-[#E7F0E7]">
               <Icon className="h-5 w-5" strokeWidth={1.8} />
             </div>
             <div className="min-w-0">

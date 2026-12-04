@@ -25,10 +25,10 @@ const SIZE_CLASSES: Record<NonNullable<CallButtonProps['size']>, string> = {
 
 const VARIANT_CLASSES: Record<NonNullable<CallButtonProps['variant']>, string> = {
   outline:
-    'border border-[#E7DCDC] bg-[#FAF8F8] text-[#111827] hover:border-[#B91C1C] hover:bg-[#FEF2F2]',
-  surface: 'bg-white text-[#1E293B] hover:bg-[#FAF8F8]',
+    'border border-[#E7F0E7] bg-[#F7FBF7] text-[#111827] hover:border-[#25A85D] hover:bg-[#EBF9F1]',
+  surface: 'bg-white text-[#1E293B] hover:bg-[#F7FBF7]',
   'dark-outline':
-    'border border-slate-600 bg-slate-800/80 text-white hover:border-[#DC2626] hover:bg-slate-800',
+    'border border-slate-600 bg-slate-800/80 text-white hover:border-[#2ECC71] hover:bg-slate-800',
 };
 
 export const CallButton: React.FC<CallButtonProps> = ({
@@ -55,11 +55,11 @@ export const CallButton: React.FC<CallButtonProps> = ({
       href={href}
       aria-label={computedAriaLabel}
       onClick={onClick}
-      className={`inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ECC71] focus-visible:ring-offset-2 ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
     >
       <Phone
         className={`shrink-0 ${size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'} ${
-          variant === 'dark-outline' ? 'text-[#FCA5A5]' : 'text-[#B91C1C]'
+          variant === 'dark-outline' ? 'text-[#7EE2A8]' : 'text-[#25A85D]'
         }`}
       />
       {size !== 'icon' && <span className="truncate">{computedLabel}</span>}

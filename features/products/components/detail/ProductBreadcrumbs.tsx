@@ -14,17 +14,17 @@ export function ProductBreadcrumbs({ product }: ProductBreadcrumbsProps) {
       aria-label="Breadcrumb"
       className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#6B7280]"
     >
-      <Link href="/" className="transition-colors hover:text-[#B91C1C]">
+      <Link href="/" className="transition-colors hover:text-[#25A85D]">
         Home
       </Link>
       <span aria-hidden="true">/</span>
-      <Link href="/products" className="transition-colors hover:text-[#B91C1C]">
+      <Link href="/products" className="transition-colors hover:text-[#25A85D]">
         Catalogue
       </Link>
       <span aria-hidden="true">/</span>
       <Link
         href={`/products?category=${encodeURIComponent(category)}`}
-        className="capitalize transition-colors hover:text-[#B91C1C]"
+        className="capitalize transition-colors hover:text-[#25A85D]"
       >
         {category.replace(/-/g, ' ')}
       </Link>

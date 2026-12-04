@@ -19,10 +19,10 @@ const NewsletterCTA: React.FC = () => {
     <section
       id="enquire"
       aria-labelledby="contact-cta-heading"
-      className="bg-[#B91C1C] py-20 text-white sm:py-28 scroll-mt-24"
+      className="bg-[#25A85D] py-20 text-white sm:py-28 scroll-mt-24"
       style={{
         backgroundImage:
-          'radial-gradient(ellipse 80% 90% at 50% 0%, #DC2626 0%, #B91C1C 62%, #7F1D1D 100%)',
+          'radial-gradient(ellipse 80% 90% at 50% 0%, #2ECC71 0%, #25A85D 62%, #7F1D1D 100%)',
       }}
     >
       <div className="mx-auto max-w-4xl px-5 text-center sm:px-6 lg:px-8">

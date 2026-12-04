@@ -145,7 +145,7 @@ export const LandingScrollRoadmap: React.FC<LandingScrollRoadmapProps> = ({
                       isCurrent
                         ? 'font-semibold text-[#111827]'
                         : isPassed
-                          ? 'font-medium text-[#B91C1C] hover:text-[#111827]'
+                          ? 'font-medium text-[#25A85D] hover:text-[#111827]'
                           : 'font-medium text-[#6B7280] hover:text-[#111827]'
                     }`}
                   >
@@ -153,7 +153,7 @@ export const LandingScrollRoadmap: React.FC<LandingScrollRoadmapProps> = ({
                     {isCurrent && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 -bottom-[3px] h-[2px] rounded-full bg-[#DC2626]"
+                        className="absolute inset-x-0 -bottom-[3px] h-[2px] rounded-full bg-[#2ECC71]"
                       />
                     )}
                   </a>
@@ -169,7 +169,7 @@ export const LandingScrollRoadmap: React.FC<LandingScrollRoadmapProps> = ({
 
           {/* Mobile: Restrained single current-stage readout */}
           <div className="flex md:hidden items-center gap-2 text-[11px]">
-            <span className="font-mono font-semibold text-[#B91C1C] tabular-nums">
+            <span className="font-mono font-semibold text-[#25A85D] tabular-nums">
               0{activeStageIndex + 1}/0{LANDING_ROADMAP_STAGES.length}
             </span>
             <span className="font-semibold text-[#111827]">{currentStage.label}</span>
@@ -178,7 +178,7 @@ export const LandingScrollRoadmap: React.FC<LandingScrollRoadmapProps> = ({
           <a
             href="#enquire"
             tabIndex={scrolled ? 0 : -1}
-            className="text-[11px] font-semibold text-[#B91C1C] transition-colors duration-150 hover:text-[#991B1B] whitespace-nowrap"
+            className="text-[11px] font-semibold text-[#25A85D] transition-colors duration-150 hover:text-[#1B8247] whitespace-nowrap"
           >
             Jump to enquiry
           </a>
@@ -192,7 +192,7 @@ export const LandingScrollRoadmap: React.FC<LandingScrollRoadmapProps> = ({
       >
         <div
           ref={barRef}
-          className="h-full w-full origin-left bg-[#DC2626] will-change-transform"
+          className="h-full w-full origin-left bg-[#2ECC71] will-change-transform"
           style={{ transform: 'scaleX(0)' }}
         />
       </div>

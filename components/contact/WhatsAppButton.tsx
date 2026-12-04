@@ -46,9 +46,9 @@ const SIZE_CLASSES: Record<NonNullable<WhatsAppButtonProps['size']>, string> = {
 };
 
 const VARIANT_CLASSES: Record<NonNullable<WhatsAppButtonProps['variant']>, string> = {
-  primary: 'bg-[#B91C1C] text-white hover:bg-[#991B1B]',
+  primary: 'bg-[#25A85D] text-white hover:bg-[#1B8247]',
   dark: 'bg-[#1E293B] text-white hover:bg-[#0F172A]',
-  bright: 'text-white hover:bg-[#B91C1C] hover:text-white',
+  bright: 'text-white hover:bg-[#25A85D] hover:text-white',
 };
 
 export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
@@ -98,11 +98,11 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
       rel="noopener noreferrer"
       aria-label={computedAriaLabel}
       onClick={onClick}
-      className={`inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ECC71] focus-visible:ring-offset-2 ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
     >
       <WhatsAppIcon
         className={`shrink-0 ${size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'} ${
-          variant === 'dark' ? 'text-[#DC2626]' : ''
+          variant === 'dark' ? 'text-[#2ECC71]' : ''
         }`}
       />
       <span>{label}</span>

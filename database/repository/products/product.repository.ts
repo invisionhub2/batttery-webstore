@@ -27,6 +27,8 @@ const testOnlyProducts: Product[] = [
     shortDescription: 'Unit test fixture product.',
     stockStatus: 'In Stock',
     images: '[]',
+    isArchived: false,
+    archivedAt: null,
   },
 ];
 
@@ -39,6 +41,8 @@ export interface ProductQueryOptions {
   minPrice?: number;
   maxPrice?: number;
   inStockOnly?: boolean;
+  includeArchived?: boolean;
+  archivedOnly?: boolean;
   sort?: string;
 }
 
@@ -133,6 +137,8 @@ export const productRepository: ProductRepository = {
             shortDescription: p.shortDescription ?? null,
             stockStatus: p.stockStatus ?? null,
             images: normalizeImagesField(p.images),
+            isArchived: false,
+            archivedAt: null,
           });
           created++;
         }
@@ -242,6 +248,12 @@ export const productRepository: ProductRepository = {
 
     const db = getDb();
     const conditions = [];
+
+    if (options?.archivedOnly) {
+      conditions.push(eq(productTable.isArchived, true));
+    } else if (!options?.includeArchived) {
+      conditions.push(eq(productTable.isArchived, false));
+    }
 
     if (options?.search && options.search.trim()) {
       const term = `%${options.search.trim()}%`;

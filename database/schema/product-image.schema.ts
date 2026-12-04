@@ -33,6 +33,8 @@ export const productImageTable = pgTable(
       .references(() => productTable.id)
       .notNull(),
     cloudinaryPublicId: text('cloudinary_public_id').notNull(),
+    cloudinaryAssetId: text('cloudinary_asset_id'),
+    resourceType: text('resource_type').notNull().default('image'),
     cloudinaryUrl: text('cloudinary_url').notNull(),
     sourceUrl: text('source_url').notNull(),
     source: text('source'),

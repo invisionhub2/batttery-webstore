@@ -36,14 +36,27 @@ export async function GET(request: NextRequest) {
   try {
     const search = request.nextUrl.searchParams.get('search') || undefined;
     const category = request.nextUrl.searchParams.get('category') || undefined;
+    const status = request.nextUrl.searchParams.get('status') || 'active';
     const missingImagesOnly = request.nextUrl.searchParams.get('missingImages') === 'true';
+    const pageParam = request.nextUrl.searchParams.get('page');
+    const pageSizeParam = request.nextUrl.searchParams.get('pageSize');
+
+    const includeArchived = status === 'all' || status === 'archived';
+    const archivedOnly = status === 'archived';
 
     const [products, primaryIds] = await Promise.all([
-      productRepository.getAllProducts({ search, category }),
+      productRepository.getAllProducts({
+        search,
+        category,
+        includeArchived,
+        archivedOnly,
+        inStockOnly: status === 'in-stock',
+        sort: 'name-asc',
+      }),
       productImageRepository.findAllPrimaryProductIds(),
     ]);
 
-    const enrichedList = products.map((product) => {
+    let enrichedList = products.map((product) => {
       let imageCount = 0;
       try {
         const parsed = product.images ? JSON.parse(product.images) : [];
@@ -61,13 +74,32 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    const filtered = missingImagesOnly
-      ? enrichedList.filter((p) => p.imageCount === 0)
-      : enrichedList;
+    if (status === 'out-of-stock') {
+      enrichedList = enrichedList.filter((p) => p.stockStatus === 'Out of Stock');
+    }
+
+    if (missingImagesOnly) {
+      enrichedList = enrichedList.filter((p) => p.imageCount === 0);
+    }
+
+    const totalFiltered = enrichedList.length;
+
+    if (pageParam) {
+      const page = Math.max(1, Number(pageParam) || 1);
+      const pageSize = Math.min(200, Math.max(10, Number(pageSizeParam) || 50));
+      const start = (page - 1) * pageSize;
+      return NextResponse.json({
+        products: enrichedList.slice(start, start + pageSize),
+        total: totalFiltered,
+        page,
+        pageSize,
+        totalPages: Math.max(1, Math.ceil(totalFiltered / pageSize)),
+      });
+    }
 
     return NextResponse.json({
-      products: filtered,
-      total: products.length,
+      products: enrichedList,
+      total: totalFiltered,
     });
   } catch (error) {
     return NextResponse.json(

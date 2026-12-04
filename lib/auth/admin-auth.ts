@@ -131,6 +131,33 @@ export function claimFirstRunPasscode(passcode: string): { ok: boolean; error?: 
   return { ok: true };
 }
 
+export function updateAdminPasscode(
+  currentPasscode: string,
+  newPasscode: string
+): { ok: boolean; error?: string } {
+  const { mode } = getAdminAuthMode();
+  if (mode === 'env') {
+    return {
+      ok: false,
+      error: 'Passcode is managed via ADMIN_PASSCODE in server environment variables.',
+    };
+  }
+  if (!verifyAdminPasscode(currentPasscode)) {
+    return { ok: false, error: 'Current passcode is incorrect.' };
+  }
+  const trimmed = newPasscode.trim();
+  if (trimmed.length < 6) {
+    return { ok: false, error: 'New passcode must be at least 6 characters long.' };
+  }
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(trimmed, salt, 64).toString('hex');
+  runtimeAuth.claimedSalt = salt;
+  runtimeAuth.claimedHash = hash;
+  const secret = getSigningSecret();
+  writePersistedAuth({ salt, hash, sessionSecret: secret });
+  return { ok: true };
+}
+
 export function verifyAdminPasscode(passcode: string): boolean {
   const trimmed = passcode.trim();
   if (!trimmed) return false;

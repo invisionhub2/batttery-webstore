@@ -1,4 +1,4 @@
-import { pgTable, text, uuid, decimal } from 'drizzle-orm/pg-core';
+import { pgTable, text, uuid, decimal, boolean, timestamp } from 'drizzle-orm/pg-core';
 
 export const productTable = pgTable('products', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -15,4 +15,6 @@ export const productTable = pgTable('products', {
   shortDescription: text('shortDescription'),
   stockStatus: text('stockStatus'),
   images: text('images'),
+  isArchived: boolean('is_archived').notNull().default(false),
+  archivedAt: timestamp('archived_at'),
 });

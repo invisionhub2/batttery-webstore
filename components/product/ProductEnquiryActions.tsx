@@ -66,13 +66,13 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
 
   return (
     <div
-      className={`rounded-xl border border-[#E7DCDC] bg-white ${
+      className={`rounded-xl border border-[#E7F0E7] bg-white ${
         compact ? 'p-4' : 'p-5 sm:p-6'
       } space-y-4`}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F1E8E8] pb-3.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E8F1E8] pb-3.5">
         <div>
-          <p className="text-xs font-semibold text-[#B91C1C]">Direct Sales &amp; Technical Desk</p>
+          <p className="text-xs font-semibold text-[#25A85D]">Direct Sales &amp; Technical Desk</p>
           <h2 className="mt-0.5 text-base font-bold tracking-tight text-[#111827] sm:text-lg">
             Inquire About This Product
           </h2>
@@ -107,7 +107,7 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
           )}
         </div>
       ) : (
-        <div className="rounded-lg border border-[#E7DCDC] bg-[#F6F2F2] p-4 text-xs text-[#1E293B] space-y-2">
+        <div className="rounded-lg border border-[#E7F0E7] bg-[#F0F6F0] p-4 text-xs text-[#1E293B] space-y-2">
           <p className="font-medium">
             Direct WhatsApp and phone lines are currently unavailable. Visit our contact page to
             reach our team.
@@ -116,7 +116,7 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
             href={`/contact?product=${encodeURIComponent(product.name)}&sku=${encodeURIComponent(
               product.sku || ''
             )}&url=${encodeURIComponent(productUrl)}`}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#B91C1C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#991B1B]"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#25A85D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247]"
           >
             Visit Contact Page →
           </Link>
@@ -128,7 +128,7 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
           Ask for current availability, pricing, warranty, and delivery options. Direct line:{' '}
           <a
             href={buildTelLink(contact.phone) ?? undefined}
-            className="font-semibold text-[#111827] transition-colors hover:text-[#B91C1C]"
+            className="font-semibold text-[#111827] transition-colors hover:text-[#25A85D]"
           >
             {displayPhone}
           </a>
@@ -149,13 +149,13 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
           value={customNote}
           onChange={(e) => setCustomNote(e.target.value)}
           placeholder="e.g. Need 4 units delivered to Lekki, Lagos..."
-          className="w-full rounded-lg border border-[#E7DCDC] bg-[#FAF8F8] px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#B91C1C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20"
+          className="w-full rounded-lg border border-[#E7F0E7] bg-[#F7FBF7] px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#25A85D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2ECC71]/20"
         />
       </div>
 
       {/* Auto-included WhatsApp message preview */}
       {!compact && (
-        <div className="rounded-lg border border-[#F1E8E8] bg-[#FAF8F8] px-3.5 py-2.5 text-xs text-[#475569] space-y-1">
+        <div className="rounded-lg border border-[#E8F1E8] bg-[#F7FBF7] px-3.5 py-2.5 text-xs text-[#475569] space-y-1">
           <p className="font-semibold text-[#111827]">Prefilled WhatsApp Details</p>
           <p className="text-[#6B7280] leading-relaxed">
             Includes product name (<span className="font-medium text-[#111827]">{product.name}</span>
@@ -170,7 +170,7 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
       )}
 
       {/* Utility Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F1E8E8] pt-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8F1E8] pt-3 text-xs">
         <button
           type="button"
           onClick={handleCopySummary}
@@ -178,8 +178,8 @@ export const ProductEnquiryActions: React.FC<ProductEnquiryActionsProps> = ({
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-[#B91C1C]" />
-              <span className="font-semibold text-[#991B1B]">Message copied</span>
+              <Check className="h-3.5 w-3.5 text-[#25A85D]" />
+              <span className="font-semibold text-[#1B8247]">Message copied</span>
             </>
           ) : (
             <>

@@ -38,7 +38,7 @@ export const FloatingWhatsAppButton: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Chat with ${contact.businessName} on WhatsApp`}
-        className="group inline-flex h-13 items-center gap-2.5 rounded-full bg-[#B91C1C] px-4 text-sm font-semibold text-white shadow-[0_12px_30px_-8px_rgba(153, 27, 27,0.55)] ring-1 ring-white/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#991B1B] hover:shadow-[0_16px_36px_-8px_rgba(153, 27, 27,0.65)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2 sm:h-14 sm:px-5"
+        className="group inline-flex h-13 items-center gap-2.5 rounded-full bg-[#25A85D] px-4 text-sm font-semibold text-white shadow-[0_12px_30px_-8px_rgba(27, 130, 71,0.55)] ring-1 ring-white/20 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#1B8247] hover:shadow-[0_16px_36px_-8px_rgba(27, 130, 71,0.65)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ECC71] focus-visible:ring-offset-2 sm:h-14 sm:px-5"
       >
         <WhatsAppIcon className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110 sm:h-[22px] sm:w-[22px]" />
         <span className="hidden sm:inline">WhatsApp Us</span>

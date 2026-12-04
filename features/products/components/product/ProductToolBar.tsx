@@ -15,7 +15,7 @@ export const GridListArrangement = ({
     <div
       role="group"
       aria-label="Layout view"
-      className="inline-flex items-center overflow-hidden rounded-lg border border-[#E7DCDC] bg-[#FAF8F8] p-0.5"
+      className="inline-flex items-center overflow-hidden rounded-lg border border-[#E7F0E7] bg-[#F7FBF7] p-0.5"
     >
       <button
         type="button"
@@ -70,8 +70,8 @@ export const ProductNotFound = ({
   onReset?: () => void;
 }) => {
   return (
-    <div className="my-4 flex w-full flex-col items-center rounded-xl border border-dashed border-[#D8C2C2] bg-white px-6 py-16 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#E7DCDC] bg-[#F6F2F2] text-[#B91C1C]">
+    <div className="my-4 flex w-full flex-col items-center rounded-xl border border-dashed border-[#D8EAD8] bg-white px-6 py-16 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#E7F0E7] bg-[#F0F6F0] text-[#25A85D]">
         <SearchX className="h-6 w-6" strokeWidth={1.7} />
       </div>
       <h3 className="text-lg font-bold text-[#111827]">
@@ -84,7 +84,7 @@ export const ProductNotFound = ({
         <button
           type="button"
           onClick={onReset}
-          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-[#B91C1C] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#991B1B] cursor-pointer"
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-[#25A85D] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] cursor-pointer"
         >
           Clear Filters &amp; Show All
         </button>

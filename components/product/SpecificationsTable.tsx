@@ -38,7 +38,7 @@ const SpecificationsTable: React.FC<SpecificationsTableProps> = ({ product, clas
   return (
     <div className={className}>
       {/* Animated Underline Tabs */}
-      <div role="tablist" className="mb-6 flex gap-6 border-b border-[#E7DCDC]">
+      <div role="tablist" className="mb-6 flex gap-6 border-b border-[#E7F0E7]">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
@@ -57,7 +57,7 @@ const SpecificationsTable: React.FC<SpecificationsTableProps> = ({ product, clas
                 <motion.span
                   layoutId="pdp-spec-underline"
                   transition={{ type: 'spring', stiffness: 450, damping: 36 }}
-                  className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#B91C1C]"
+                  className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#25A85D]"
                 />
               )}
             </button>
@@ -73,14 +73,14 @@ const SpecificationsTable: React.FC<SpecificationsTableProps> = ({ product, clas
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-            className="overflow-hidden rounded-xl border border-[#E7DCDC]"
+            className="overflow-hidden rounded-xl border border-[#E7F0E7]"
           >
             {specs.map((spec, i) => (
               <div
                 key={spec.label}
                 className={`grid grid-cols-1 gap-1 px-5 py-3.5 text-sm sm:grid-cols-[220px_1fr] ${
-                  i % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F8]'
-                } ${i < specs.length - 1 ? 'border-b border-[#F1E8E8]' : ''}`}
+                  i % 2 === 0 ? 'bg-white' : 'bg-[#F7FBF7]'
+                } ${i < specs.length - 1 ? 'border-b border-[#E8F1E8]' : ''}`}
               >
                 <span className="font-semibold text-[#1E293B]">{spec.label}</span>
                 <span

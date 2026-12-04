@@ -49,7 +49,7 @@ export const ProductEnquiryModal: React.FC<ProductEnquiryModalProps> = ({ produc
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E7DCDC] bg-[#FAF8F8] p-4 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.3)] sm:p-5"
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E7F0E7] bg-[#F7FBF7] p-4 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.3)] sm:p-5"
           >
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-xs font-medium text-[#6B7280]">Quick Product Enquiry</span>
@@ -57,7 +57,7 @@ export const ProductEnquiryModal: React.FC<ProductEnquiryModalProps> = ({ produc
                 type="button"
                 onClick={onClose}
                 aria-label="Close enquiry modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#FEF2F2] hover:text-[#111827] cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#EBF9F1] hover:text-[#111827] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

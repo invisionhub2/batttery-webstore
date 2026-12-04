@@ -8,6 +8,12 @@ import { productImageRepository } from '@/database/repository/products/product-i
 import { getDb } from '@/database/client';
 import { productImageTable } from '@/database/schema/product-image.schema';
 import { productTable } from '@/database/schema/product.schema';
+import {
+  enqueueAssetCleanupJobs,
+  processDueCleanupJobs,
+} from '@/lib/admin/cloudinary-cleanup.service';
+import { recordAuditLog } from '@/lib/admin/audit.service';
+import { isSafeExternalHttpUrl } from '@/lib/admin/url-safety';
 
 async function syncProductImagesColumn(productId: string) {
   const db = getDb();
@@ -97,6 +103,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (typeof uploadInput === 'string' && !isSafeExternalHttpUrl(uploadInput)) {
+      return NextResponse.json(
+        { error: 'Invalid or unsafe imageUrl. Please provide a public http(s) URL.' },
+        { status: 400 }
+      );
+    }
+
     const found = await productRepository.findById(productId);
     if (!found.length) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
@@ -105,8 +118,12 @@ export async function POST(request: NextRequest) {
 
     const existingImages = await productImageRepository.findByProductId(product.id);
     const shouldBePrimary = isPrimary || existingImages.length === 0;
+    const previousPrimary = shouldBePrimary
+      ? existingImages.find((img) => img.isPrimary)
+      : undefined;
     const publicIdSuffix = shouldBePrimary ? `primary-${Date.now()}` : `gallery-${Date.now()}`;
 
+    // Upload new image FIRST before modifying or scheduling cleanup of the old asset
     const uploadRes = await cloudinaryService.upload({
       file: uploadInput,
       folder: `products/${product.sku || product.id}`,
@@ -122,21 +139,59 @@ export async function POST(request: NextRequest) {
         .where(eq(productImageTable.productId, product.id));
     }
 
-    const created = await productImageRepository.create({
-      productId: product.id,
-      cloudinaryPublicId: uploadRes.publicId,
-      cloudinaryUrl: uploadRes.secureUrl,
-      sourceUrl: sourceUrl || uploadRes.secureUrl,
-      source: 'admin-cloudinary-upload',
-      confidenceScore: '1.0000',
-      status: 'UPLOADED',
-      altText: altText || product.name,
-      sortOrder: shouldBePrimary ? 0 : existingImages.length,
-      isPrimary: shouldBePrimary,
-    });
+    const [created] = await db
+      .insert(productImageTable)
+      .values({
+        productId: product.id,
+        cloudinaryPublicId: uploadRes.publicId,
+        cloudinaryAssetId: uploadRes.assetId ?? null,
+        resourceType: uploadRes.resourceType || 'image',
+        cloudinaryUrl: uploadRes.secureUrl,
+        sourceUrl: sourceUrl || uploadRes.secureUrl,
+        source: 'admin-cloudinary-upload',
+        confidenceScore: '1.0000',
+        status: 'UPLOADED',
+        altText: altText || product.name,
+        sortOrder: shouldBePrimary ? 0 : existingImages.length,
+        isPrimary: shouldBePrimary,
+      })
+      .returning();
+
+    // If replacing primary explicitly via query param ?replacePrimary=true, remove old primary row & queue outbox cleanup
+    const replacePrimary = request.nextUrl.searchParams.get('replacePrimary') === 'true';
+    let cleanupQueued = 0;
+    if (replacePrimary && previousPrimary && previousPrimary.cloudinaryPublicId !== uploadRes.publicId) {
+      await db.delete(productImageTable).where(eq(productImageTable.id, previousPrimary.id));
+      const jobs = await enqueueAssetCleanupJobs([
+        {
+          cloudinaryPublicId: previousPrimary.cloudinaryPublicId,
+          cloudinaryAssetId: previousPrimary.cloudinaryAssetId,
+          resourceType: previousPrimary.resourceType || 'image',
+          secureUrl: previousPrimary.cloudinaryUrl,
+          reason: 'IMAGE_REPLACED',
+          sourceProductId: product.id,
+          sourceProductSku: product.sku,
+        },
+      ]);
+      cleanupQueued = jobs.length;
+      if (cleanupQueued > 0) {
+        void processDueCleanupJobs({ limit: 5 }).catch(() => {});
+      }
+    }
 
     const syncedUrls = await syncProductImagesColumn(product.id);
-    return NextResponse.json({ image: created, images: syncedUrls }, { status: 201 });
+    await recordAuditLog({
+      action: replacePrimary ? 'PRODUCT_IMAGE_REPLACED' : 'PRODUCT_IMAGE_UPLOADED',
+      entityType: 'product',
+      entityId: product.id,
+      summary: `${replacePrimary ? 'Replaced primary' : 'Uploaded'} image for product ${product.sku || product.id}.`,
+      metadata: { publicId: uploadRes.publicId, cleanupQueued },
+    });
+
+    return NextResponse.json(
+      { image: created, images: syncedUrls, cleanupQueued },
+      { status: 201 }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Cloudinary image upload failed.' },
@@ -211,20 +266,22 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Image record not found.' }, { status: 404 });
     }
 
-    if (
-      target.cloudinaryPublicId &&
-      !target.cloudinaryPublicId.startsWith('img-') &&
-      !target.cloudinaryPublicId.startsWith('model-') &&
-      !target.cloudinaryPublicId.startsWith('fallback-')
-    ) {
-      try {
-        await cloudinaryService.delete(target.cloudinaryPublicId);
-      } catch {
-        // Proceed with DB removal even if remote Cloudinary asset was already missing
-      }
-    }
-
     await productImageRepository.delete(imageId);
+
+    // Queue transactional Cloudinary cleanup job (shared-asset & ownership verified before destroy)
+    const jobs = await enqueueAssetCleanupJobs([
+      {
+        cloudinaryPublicId: target.cloudinaryPublicId,
+        cloudinaryAssetId: target.cloudinaryAssetId,
+        resourceType: target.resourceType || 'image',
+        secureUrl: target.cloudinaryUrl,
+        reason: 'IMAGE_REPLACED',
+        sourceProductId: productId,
+      },
+    ]);
+    if (jobs.length > 0) {
+      void processDueCleanupJobs({ limit: 5 }).catch(() => {});
+    }
 
     // Ensure at least one remaining image is promoted to primary if primary was deleted
     const remaining = await productImageRepository.findByProductId(productId);
@@ -238,7 +295,18 @@ export async function DELETE(request: NextRequest) {
 
     const urls = await syncProductImagesColumn(productId);
     const updatedGallery = await productImageRepository.findByProductId(productId);
-    return NextResponse.json({ deleted: true, images: urls, gallery: updatedGallery });
+    await recordAuditLog({
+      action: 'PRODUCT_IMAGE_DELETED',
+      entityType: 'product',
+      entityId: productId,
+      summary: `Removed image ${target.cloudinaryPublicId} from product ${productId} (${jobs.length} cleanup job queued).`,
+    });
+    return NextResponse.json({
+      deleted: true,
+      queuedCleanupJobs: jobs.length,
+      images: urls,
+      gallery: updatedGallery,
+    });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to delete product image.' },

@@ -100,7 +100,7 @@ const HeroSection: React.FC = () => {
             >
               <Link
                 href="/products"
-                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2.5 rounded-lg text-white transition-all duration-150 ease-out hover:bg-[#B91C1C] active:scale-[0.975]"
+                className="group inline-flex h-12 sm:h-[52px] px-7 items-center justify-center gap-2.5 rounded-lg bg-[#2ECC71] text-white font-semibold shadow-md transition-all duration-150 ease-out hover:bg-[#25A85D] active:scale-[0.975]"
               >
                 <span>Explore Products</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-1" />
@@ -108,10 +108,10 @@ const HeroSection: React.FC = () => {
 
               <Link
                 href="/contact"
-                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2 rounded-lg px-2 text-sm sm:text-[15px] font-semibold text-white underline decoration-white/35 underline-offset-8 transition-all duration-150 ease-out hover:text-[#DC2626] hover:decoration-[#DC2626] active:opacity-80"
+                className="group inline-flex h-12 sm:h-[52px] items-center justify-center gap-2 rounded-lg px-2 text-sm sm:text-[15px] font-semibold text-white underline decoration-white/35 underline-offset-8 transition-all duration-150 ease-out hover:text-[#2ECC71] hover:decoration-[#2ECC71] active:opacity-80"
               >
                 <span>Talk to Our Team</span>
-                <ArrowRight className="h-4 w-4 text-white/70 transition-all duration-150 ease-out group-hover:translate-x-1 group-hover:text-[#DC2626]" />
+                <ArrowRight className="h-4 w-4 text-white/70 transition-all duration-150 ease-out group-hover:translate-x-1 group-hover:text-[#2ECC71]" />
               </Link>
             </motion.div>
           </div>

@@ -2,24 +2,24 @@
 
 :root {
   /* Core Brand Palette — Preserved Identity */
-  --color-primary: #DC2626;
+  --color-primary: #2ECC71;
   --color-primary-foreground: #ffffff;
-  --color-primary-light: #FCA5A5;
-  --color-primary-dark: #B91C1C;
-  --color-primary-deep: #991B1B;
-  --color-primary-muted: #FECACA;
-  --color-primary-soft: #FEF2F2;
+  --color-primary-light: #7EE2A8;
+  --color-primary-dark: #25A85D;
+  --color-primary-deep: #1B8247;
+  --color-primary-muted: #A9EBC4;
+  --color-primary-soft: #EBF9F1;
 
   --color-secondary: #1e293b;
   --color-secondary-foreground: #ffffff;
   --color-secondary-light: #334155;
   --color-secondary-dark: #0f172a;
 
-  --color-background: #FAF8F8;
+  --color-background: #F7FBF7;
   --color-surface: #ffffff;
-  --color-surface-alt: #F6F2F2;
-  --color-border: #E7DCDC;
-  --color-border-strong: #D8C2C2;
+  --color-surface-alt: #F0F6F0;
+  --color-border: #E7F0E7;
+  --color-border-strong: #D8EAD8;
   --color-foreground: #111827;
   --color-muted: #6b7280;
 
@@ -30,7 +30,7 @@
 
   /* Elevation */
   --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(30, 41, 59, 0.03);
-  --shadow-card-hover: 0 12px 28px -10px rgba(17, 24, 39, 0.12), 0 4px 10px -4px rgba(185, 28, 28, 0.08);
+  --shadow-card-hover: 0 12px 28px -10px rgba(17, 24, 39, 0.12), 0 4px 10px -4px rgba(37, 168, 93, 0.08);
   --shadow-header: 0 8px 24px -12px rgba(15, 23, 42, 0.1);
   --shadow-modal: 0 24px 64px -16px rgba(15, 23, 42, 0.28);
 
@@ -111,7 +111,7 @@ select {
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #F1E8E8 25%, #F6F2F2 50%, #F1E8E8 75%);
+  background: linear-gradient(90deg, #E8F1E8 25%, #F0F6F0 50%, #E8F1E8 75%);
   background-size: 200% 100%;
   animation: javal-shimmer 1.6s ease-in-out infinite;
 }

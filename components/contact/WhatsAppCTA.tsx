@@ -21,7 +21,7 @@ const WhatsAppCTA: React.FC<WhatsAppCTAProps> = ({ message }) => {
 
   return (
     <div className="rounded-xl border border-slate-700/60 bg-[#1E293B] p-6 text-center space-y-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FCA5A5]">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7EE2A8]">
         Fastest Response
       </p>
       <h3 className="text-base font-bold text-white">WhatsApp &amp; Direct Call</h3>

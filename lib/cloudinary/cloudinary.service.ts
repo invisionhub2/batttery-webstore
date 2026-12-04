@@ -58,6 +58,7 @@ export class CloudinaryService implements ICloudinaryInterface {
 
         return {
           publicId: result.public_id,
+          assetId: result.asset_id,
           resourceType: result.resource_type,
           secureUrl: result.secure_url,
           bytes: result.bytes,
@@ -86,6 +87,7 @@ export class CloudinaryService implements ICloudinaryInterface {
             }
             resolve({
               publicId: result.public_id,
+              assetId: result.asset_id,
               resourceType: result.resource_type,
               secureUrl: result.secure_url,
               bytes: result.bytes,
@@ -102,18 +104,18 @@ export class CloudinaryService implements ICloudinaryInterface {
     }
   }
 
-  async delete(publicId: string): Promise<CloudinaryDeleteResult> {
+  async delete(publicId: string, resourceType = 'image'): Promise<CloudinaryDeleteResult> {
     ensureCloudinaryConfigured();
     try {
       const result = await cloudinary.uploader.destroy(publicId, {
-        resource_type: 'image',
+        resource_type: resourceType,
         type: 'upload',
         invalidate: true,
       });
 
       return {
         publicId,
-        deleted: result.result === 'ok',
+        deleted: result.result === 'ok' || result.result === 'not found',
       };
     } catch (error: unknown) {
       throw new CloudinaryError(`Failed to delete Cloudinary asset ${publicId}`, error);

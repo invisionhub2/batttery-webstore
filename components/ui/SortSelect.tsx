@@ -3,10 +3,10 @@
 import React from 'react';
 
 const colors = {
-  primary: '#B91C1C',
+  primary: '#25A85D',
   secondary: '#1E293B',
   white: '#FFFFFF',
-  border: '#E7DCDC',
+  border: '#E7F0E7',
   textMuted: '#6B7280',
 };
 

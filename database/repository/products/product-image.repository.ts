@@ -86,6 +86,8 @@ export const productImageRepository: ProductImageRepository = {
       id: image.id ?? `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       productId: image.productId,
       cloudinaryPublicId: image.cloudinaryPublicId,
+      cloudinaryAssetId: image.cloudinaryAssetId ?? null,
+      resourceType: image.resourceType ?? 'image',
       cloudinaryUrl: image.cloudinaryUrl,
       sourceUrl: image.sourceUrl,
       source: image.source ?? null,

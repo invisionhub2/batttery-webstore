@@ -45,12 +45,12 @@ export default async function AboutPage() {
     .sort((a, b) => b.count - a.count);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F8]">
+    <div className="min-h-screen bg-[#F7FBF7]">
       {/* Hero Banner */}
       <section className="border-b border-slate-700/60 bg-[#1E293B] py-14 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-slate-400">
-            <Link href="/" className="transition-colors hover:text-[#FCA5A5]">
+            <Link href="/" className="transition-colors hover:text-[#7EE2A8]">
               Home
             </Link>
             <span aria-hidden="true">/</span>
@@ -59,7 +59,7 @@ export default async function AboutPage() {
 
           <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-7">
-              <p className="text-xs font-semibold text-[#FCA5A5]">About {contact.businessName}</p>
+              <p className="text-xs font-semibold text-[#7EE2A8]">About {contact.businessName}</p>
               <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight text-white sm:text-5xl leading-tight">
                 Reliable electrical &amp; power hardware, direct from our sales desk.
               </h1>
@@ -72,14 +72,14 @@ export default async function AboutPage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href="/products"
-                  className="group inline-flex h-12 items-center gap-2 rounded-lg text-white transition-colors hover:bg-[#FCA5A5]"
+                  className="group inline-flex h-12 items-center gap-2 rounded-lg text-white transition-colors hover:bg-[#7EE2A8]"
                 >
                   <span>Explore Catalogue</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex h-12 items-center rounded-lg border border-slate-500/80 px-6 text-sm font-semibold text-white transition-colors hover:border-[#DC2626] hover:bg-slate-800"
+                  className="inline-flex h-12 items-center rounded-lg border border-slate-500/80 px-6 text-sm font-semibold text-white transition-colors hover:border-[#2ECC71] hover:bg-slate-800"
                 >
                   Contact Sales Desk
                 </Link>
@@ -103,7 +103,7 @@ export default async function AboutPage() {
 
       {/* Live Inventory Metrics */}
       {products.length > 0 && (
-        <section className="border-b border-[#E7DCDC] bg-white py-10">
+        <section className="border-b border-[#E7F0E7] bg-white py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
               <div>
@@ -113,14 +113,14 @@ export default async function AboutPage() {
                 </p>
                 <p className="mt-0.5 text-xs text-[#6B7280]">Active records in live database</p>
               </div>
-              <div className="sm:border-l sm:border-[#E7DCDC] sm:pl-6">
+              <div className="sm:border-l sm:border-[#E7F0E7] sm:pl-6">
                 <p className="text-xs font-medium text-[#6B7280]">Categories</p>
                 <p className="mt-1 font-mono text-3xl font-bold text-[#111827] tabular-nums">
                   {categoryRows.length}
                 </p>
                 <p className="mt-0.5 text-xs text-[#6B7280]">Across switchgear, panels &amp; accessories</p>
               </div>
-              <div className="sm:border-l sm:border-[#E7DCDC] sm:pl-6">
+              <div className="sm:border-l sm:border-[#E7F0E7] sm:pl-6">
                 <p className="text-xs font-medium text-[#6B7280]">Brands Listed</p>
                 <p className="mt-1 font-mono text-3xl font-bold text-[#111827] tabular-nums">
                   {brands.size}
@@ -138,7 +138,7 @@ export default async function AboutPage() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <SectionReveal className="space-y-6 lg:col-span-6">
               <div>
-                <p className="text-xs font-semibold text-[#B91C1C]">Our Approach</p>
+                <p className="text-xs font-semibold text-[#25A85D]">Our Approach</p>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
                   Built for direct trade enquiries, not guesswork.
                 </h2>
@@ -153,14 +153,14 @@ export default async function AboutPage() {
               <ul className="space-y-3 pt-1">
                 {capabilities.map((item) => (
                   <li key={item} className="flex items-start gap-3 text-sm text-[#1E293B]">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#25A85D]" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
               {(contact.businessAddress || contact.businessHours) && (
-                <div className="rounded-xl border border-[#E7DCDC] bg-white p-5 space-y-2 text-sm">
+                <div className="rounded-xl border border-[#E7F0E7] bg-white p-5 space-y-2 text-sm">
                   {contact.businessAddress && (
                     <div>
                       <span className="text-xs text-[#6B7280] block">Showroom Address</span>
@@ -181,26 +181,26 @@ export default async function AboutPage() {
 
             {/* Real Live Category Coverage Table */}
             <SectionReveal delay={0.08} className="lg:col-span-6">
-              <div className="overflow-hidden rounded-xl border border-[#E7DCDC] bg-white">
-                <div className="border-b border-[#E7DCDC] bg-[#F6F2F2] px-5 py-4">
+              <div className="overflow-hidden rounded-xl border border-[#E7F0E7] bg-white">
+                <div className="border-b border-[#E7F0E7] bg-[#F0F6F0] px-5 py-4">
                   <h3 className="text-sm font-bold text-[#111827]">Live Catalogue Coverage</h3>
                   <p className="mt-0.5 text-xs text-[#6B7280]">
                     Current product counts grouped directly from PostgreSQL.
                   </p>
                 </div>
-                <div className="divide-y divide-[#F1E8E8]">
+                <div className="divide-y divide-[#E8F1E8]">
                   {categoryRows.map((row) => (
                     <Link
                       key={row.name}
                       href={`/products?category=${encodeURIComponent(row.name)}`}
-                      className="group flex items-center justify-between px-5 py-3.5 text-sm transition-colors hover:bg-[#FAF8F8]"
+                      className="group flex items-center justify-between px-5 py-3.5 text-sm transition-colors hover:bg-[#F7FBF7]"
                     >
-                      <span className="font-medium text-[#111827] group-hover:text-[#B91C1C] transition-colors">
+                      <span className="font-medium text-[#111827] group-hover:text-[#25A85D] transition-colors">
                         {row.name}
                       </span>
                       <span className="flex items-center gap-2 font-mono text-xs text-[#6B7280] tabular-nums">
                         <span>{row.count.toLocaleString()} items</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 text-[#B91C1C]" />
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 text-[#25A85D]" />
                       </span>
                     </Link>
                   ))}
@@ -214,7 +214,7 @@ export default async function AboutPage() {
                     href={`https://wa.me/${contact.whatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#B91C1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#991B1B]"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#25A85D] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>WhatsApp</span>
@@ -234,18 +234,18 @@ export default async function AboutPage() {
                 {contact.email && (
                   <a
                     href={`mailto:${contact.email}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E7DCDC] bg-white px-4 text-xs font-semibold text-[#111827] transition-colors hover:border-[#B91C1C]"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E7F0E7] bg-white px-4 text-xs font-semibold text-[#111827] transition-colors hover:border-[#25A85D]"
                   >
-                    <Mail className="h-4 w-4 text-[#B91C1C]" />
+                    <Mail className="h-4 w-4 text-[#25A85D]" />
                     <span>Email Us</span>
                   </a>
                 )}
                 {contact.phone && (
                   <a
                     href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E7DCDC] bg-white px-4 text-xs font-semibold text-[#111827] transition-colors hover:border-[#B91C1C]"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E7F0E7] bg-white px-4 text-xs font-semibold text-[#111827] transition-colors hover:border-[#25A85D]"
                   >
-                    <Phone className="h-4 w-4 text-[#B91C1C]" />
+                    <Phone className="h-4 w-4 text-[#25A85D]" />
                     <span>{contact.phone}</span>
                   </a>
                 )}

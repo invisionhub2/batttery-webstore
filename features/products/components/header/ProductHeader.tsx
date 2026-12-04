@@ -15,10 +15,10 @@ export function ProductHeader({
   onSearchSubmit,
 }: IProductHeaderProps) {
   return (
-    <div className="border-b border-[#E7DCDC] bg-white mb-6">
+    <div className="border-b border-[#E7F0E7] bg-white mb-6">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-xs text-[#6B7280]">
-          <Link href="/" className="transition-colors hover:text-[#B91C1C]">
+          <Link href="/" className="transition-colors hover:text-[#25A85D]">
             Home
           </Link>
           <span aria-hidden="true">/</span>
@@ -44,7 +44,7 @@ export function ProductHeader({
               e.preventDefault();
               onSearchSubmit?.();
             }}
-            className="flex w-full items-center overflow-hidden rounded-lg border border-[#E7DCDC] bg-[#FAF8F8] transition-all focus-within:border-[#B91C1C] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#DC2626]/20 md:w-96"
+            className="flex w-full items-center overflow-hidden rounded-lg border border-[#E7F0E7] bg-[#F7FBF7] transition-all focus-within:border-[#25A85D] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#2ECC71]/20 md:w-96"
           >
             <Search className="ml-3.5 h-4 w-4 shrink-0 text-[#6B7280]" />
             <input
@@ -71,7 +71,7 @@ export function ProductHeader({
             <button
               type="submit"
               aria-label="Submit search"
-              className="h-11 bg-[#B91C1C] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#991B1B] cursor-pointer whitespace-nowrap"
+              className="h-11 bg-[#25A85D] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1B8247] cursor-pointer whitespace-nowrap"
             >
               Search
             </button>

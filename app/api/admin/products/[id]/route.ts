@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
 import { requireAdminAuth } from '@/lib/auth/admin-auth';
+import { getDb } from '@/database/client';
 import { productRepository } from '@/database/repository/products/product.repository';
 import { productImageRepository } from '@/database/repository/products/product-image.repository';
+import { productImageTable } from '@/database/schema/product-image.schema';
+import { productTable } from '@/database/schema/product.schema';
+import {
+  enqueueAssetCleanupJobs,
+  extractCloudinaryPublicIdFromUrl,
+  processDueCleanupJobs,
+  type EnqueueCleanupInput,
+} from '@/lib/admin/cloudinary-cleanup.service';
+import { recordAuditLog } from '@/lib/admin/audit.service';
 
 const updateProductSchema = z.object({
   sku: z.string().trim().min(1).max(120).optional(),
@@ -16,6 +27,7 @@ const updateProductSchema = z.object({
   maxPrice: z.coerce.number().min(0).optional(),
   shortDescription: z.string().trim().max(2000).optional(),
   stockStatus: z.enum(['In Stock', 'Out of Stock']).optional(),
+  isArchived: z.boolean().optional(),
 });
 
 export async function GET(
@@ -79,11 +91,36 @@ export async function PATCH(
       ...(d.maxPrice !== undefined ? { maxPrice: String(d.maxPrice) } : {}),
       ...(d.shortDescription !== undefined ? { shortDescription: d.shortDescription } : {}),
       ...(d.stockStatus !== undefined ? { stockStatus: d.stockStatus } : {}),
+      ...(d.isArchived !== undefined
+        ? { isArchived: d.isArchived, archivedAt: d.isArchived ? new Date() : null }
+        : {}),
     });
 
     if (!updated) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
     }
+
+    const actionType =
+      d.isArchived === true
+        ? 'PRODUCT_ARCHIVED'
+        : d.isArchived === false
+          ? 'PRODUCT_RESTORED'
+          : 'PRODUCT_UPDATED';
+
+    await recordAuditLog({
+      action: actionType,
+      entityType: 'product',
+      entityId: updated.id,
+      summary: `${
+        actionType === 'PRODUCT_ARCHIVED'
+          ? 'Archived'
+          : actionType === 'PRODUCT_RESTORED'
+            ? 'Restored'
+            : 'Updated'
+      } product ${updated.sku || updated.id} (${updated.name}).`,
+      metadata: { fields: Object.keys(d) },
+    });
+
     return NextResponse.json({ product: updated });
   } catch (error) {
     return NextResponse.json(
@@ -100,13 +137,120 @@ export async function DELETE(
   const authError = requireAdminAuth(request);
   if (authError) return authError;
 
+  const confirmQuery = request.nextUrl.searchParams.get('confirm') === 'true';
+  let confirmBody = false;
+  if (!confirmQuery) {
+    try {
+      const body = (await request.json()) as { confirm?: boolean };
+      confirmBody = body?.confirm === true;
+    } catch {
+      // No JSON body
+    }
+  }
+
+  if (!confirmQuery && !confirmBody) {
+    return NextResponse.json(
+      {
+        error:
+          'Explicit confirmation is required before permanently deleting a product (?confirm=true or { "confirm": true }).',
+      },
+      { status: 400 }
+    );
+  }
+
   const { id } = await context.params;
   try {
-    const deleted = await productRepository.deleteProduct(id);
-    if (!deleted) {
+    const db = getDb();
+    const [existing] = await db
+      .select()
+      .from(productTable)
+      .where(eq(productTable.id, id))
+      .limit(1);
+
+    if (!existing) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
     }
-    return NextResponse.json({ deleted: true });
+
+    // Gather all image metadata BEFORE removing the database records
+    const imageRows = await db
+      .select()
+      .from(productImageTable)
+      .where(eq(productImageTable.productId, existing.id));
+
+    const cleanupInputs: EnqueueCleanupInput[] = [];
+    const seenPublicIds = new Set<string>();
+
+    for (const img of imageRows) {
+      if (img.cloudinaryPublicId && !seenPublicIds.has(img.cloudinaryPublicId)) {
+        seenPublicIds.add(img.cloudinaryPublicId);
+        cleanupInputs.push({
+          cloudinaryPublicId: img.cloudinaryPublicId,
+          cloudinaryAssetId: img.cloudinaryAssetId,
+          resourceType: img.resourceType || 'image',
+          secureUrl: img.cloudinaryUrl,
+          reason: 'PRODUCT_DELETED',
+          sourceProductId: existing.id,
+          sourceProductSku: existing.sku,
+        });
+      }
+    }
+
+    // Also inspect legacy products.images JSON for any res.cloudinary.com URLs
+    if (existing.images) {
+      try {
+        const parsed = JSON.parse(existing.images);
+        const urls = Array.isArray(parsed) ? parsed : [existing.images];
+        for (const u of urls) {
+          if (typeof u !== 'string') continue;
+          const pubId = extractCloudinaryPublicIdFromUrl(u);
+          if (pubId && !seenPublicIds.has(pubId)) {
+            seenPublicIds.add(pubId);
+            cleanupInputs.push({
+              cloudinaryPublicId: pubId,
+              resourceType: 'image',
+              secureUrl: u,
+              reason: 'PRODUCT_DELETED',
+              sourceProductId: existing.id,
+              sourceProductSku: existing.sku,
+            });
+          }
+        }
+      } catch {
+        // Ignore non-JSON
+      }
+    }
+
+    // Remove product & image rows cleanly
+    await db.delete(productImageTable).where(eq(productImageTable.productId, existing.id));
+    await db.delete(productTable).where(eq(productTable.id, existing.id));
+
+    // Persist transactional outbox cleanup jobs (deletion never depends on Cloudinary network call!)
+    const queuedJobs = await enqueueAssetCleanupJobs(cleanupInputs);
+
+    // Run queued cleanup immediately (non-blocking error handling so product deletion always succeeds)
+    const cleanupResults =
+      queuedJobs.length > 0
+        ? await processDueCleanupJobs({ limit: queuedJobs.length + 5 }).catch(() => [])
+        : [];
+
+    await recordAuditLog({
+      action: 'PRODUCT_DELETED',
+      entityType: 'product',
+      entityId: existing.id,
+      summary: `Permanently deleted product ${existing.sku || existing.id} (${existing.name}) and queued ${queuedJobs.length} Cloudinary cleanup job(s).`,
+      metadata: {
+        sku: existing.sku,
+        name: existing.name,
+        queuedCleanupJobs: queuedJobs.length,
+        cleanupResults: cleanupResults.map((r) => ({ publicId: r.publicId, status: r.status })),
+      },
+    });
+
+    return NextResponse.json({
+      deleted: true,
+      queuedCleanupJobs: queuedJobs.length,
+      cleanupResults,
+    });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to delete product.' },

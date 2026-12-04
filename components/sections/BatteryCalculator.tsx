@@ -72,7 +72,7 @@ export const BatteryCalculator: React.FC = () => {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="max-w-2xl">
-          <p className="text-xs font-semibold text-[#FCA5A5]">Power Sizing Tool</p>
+          <p className="text-xs font-semibold text-[#7EE2A8]">Power Sizing Tool</p>
           <h2 className="mt-1.5 text-balance text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Battery &amp; inverter load calculator
           </h2>
@@ -101,7 +101,7 @@ export const BatteryCalculator: React.FC = () => {
                     className="flex items-center justify-between gap-4 py-3.5 first:pt-1 last:pb-1"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-[#FCA5A5]">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-[#7EE2A8]">
                         <Icon className="h-4 w-4" strokeWidth={1.8} />
                       </div>
                       <div className="min-w-0">
@@ -147,7 +147,7 @@ export const BatteryCalculator: React.FC = () => {
                 <label htmlFor="backup-runtime" className="text-sm font-semibold text-slate-200">
                   02. Desired continuous runtime
                 </label>
-                <span className="font-mono text-sm font-bold text-[#DC2626] tabular-nums">
+                <span className="font-mono text-sm font-bold text-[#2ECC71] tabular-nums">
                   {backupHours} {backupHours === 1 ? 'hour' : 'hours'}
                 </span>
               </div>
@@ -159,7 +159,7 @@ export const BatteryCalculator: React.FC = () => {
                 step="1"
                 value={backupHours}
                 onChange={(e) => setBackupHours(Number(e.target.value))}
-                className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-700 accent-[#DC2626]"
+                className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-700 accent-[#2ECC71]"
               />
               <div className="mt-2 flex justify-between font-mono text-[11px] text-slate-400">
                 <span>2 hrs</span>
@@ -172,9 +172,9 @@ export const BatteryCalculator: React.FC = () => {
           {/* Summary panel */}
           <SectionReveal
             delay={0.12}
-            className="lg:col-span-5 rounded-xl border border-[#DC2626]/35 bg-[#0F172A] p-6 sm:p-7"
+            className="lg:col-span-5 rounded-xl border border-[#2ECC71]/35 bg-[#0F172A] p-6 sm:p-7"
           >
-            <p className="text-xs font-semibold text-[#FCA5A5]">Estimated Configuration</p>
+            <p className="text-xs font-semibold text-[#7EE2A8]">Estimated Configuration</p>
             <h3 className="mt-1 text-lg font-bold text-white">Recommended system sizing</h3>
 
             <div className="mt-6 grid grid-cols-2 gap-4 border-y border-slate-800 py-5">
@@ -187,7 +187,7 @@ export const BatteryCalculator: React.FC = () => {
               </div>
               <div>
                 <p className="text-xs text-slate-400">Energy Required</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-[#DC2626] tabular-nums">
+                <p className="mt-1 font-mono text-2xl font-bold text-[#2ECC71] tabular-nums">
                   {batteryKwh}
                   <span className="ml-1 text-xs font-medium text-slate-400">kWh</span>
                 </p>
@@ -196,7 +196,7 @@ export const BatteryCalculator: React.FC = () => {
 
             <div className="mt-5 space-y-4">
               <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-4">
-                <p className="text-xs font-medium text-[#FCA5A5]">Optimal Battery Bank</p>
+                <p className="text-xs font-medium text-[#7EE2A8]">Optimal Battery Bank</p>
                 <p className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
                   {systemVoltage}V · ~{batteryAhNeeded}Ah LiFePO4
                 </p>
@@ -219,14 +219,14 @@ export const BatteryCalculator: React.FC = () => {
             <div className="mt-6 flex flex-col gap-2.5">
               <Link
                 href="/products"
-                className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg text-white transition-colors hover:bg-[#FCA5A5] active:scale-[0.985]"
+                className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg text-white transition-colors hover:bg-[#7EE2A8] active:scale-[0.985]"
               >
                 <span>Browse Matching Equipment</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href={`/contact?product=${encodeURIComponent(enquirySummary)}`}
-                className="flex h-11 w-full items-center justify-center rounded-lg border border-slate-700 text-xs font-semibold text-slate-200 transition-colors hover:border-[#DC2626] hover:text-white"
+                className="flex h-11 w-full items-center justify-center rounded-lg border border-slate-700 text-xs font-semibold text-slate-200 transition-colors hover:border-[#2ECC71] hover:text-white"
               >
                 Send This Estimate to Sales Desk
               </Link>

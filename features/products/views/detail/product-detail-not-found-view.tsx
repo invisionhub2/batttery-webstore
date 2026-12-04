@@ -3,10 +3,10 @@ import { SearchX } from 'lucide-react';
 
 export function ProductDetailNotFoundView() {
   return (
-    <div className="min-h-screen bg-[#FAF8F8] py-16">
+    <div className="min-h-screen bg-[#F7FBF7] py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-dashed border-[#D8C2C2] bg-white px-6 py-16 text-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#E7DCDC] bg-[#F6F2F2] text-[#B91C1C]">
+        <div className="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-dashed border-[#D8EAD8] bg-white px-6 py-16 text-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#E7F0E7] bg-[#F0F6F0] text-[#25A85D]">
             <SearchX className="h-6 w-6" strokeWidth={1.7} />
           </div>
           <h1 className="text-xl font-bold text-[#111827]">Product Not Found</h1>
@@ -15,7 +15,7 @@ export function ProductDetailNotFoundView() {
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-[#B91C1C] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#991B1B]"
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-[#25A85D] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1B8247]"
           >
             Browse All Products
           </Link>

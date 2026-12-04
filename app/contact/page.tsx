@@ -9,10 +9,10 @@ export const dynamic = 'force-dynamic';
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-[#FAF8F8]">
+    <div className="min-h-screen bg-[#F7FBF7]">
       <div className="border-b border-slate-700/60 bg-[#1E293B] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold text-[#FCA5A5]">Direct Sales &amp; Technical Desk</p>
+          <p className="text-xs font-semibold text-[#7EE2A8]">Direct Sales &amp; Technical Desk</p>
           <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Product &amp; Sales Enquiries
           </h1>
@@ -25,7 +25,7 @@ export default function ContactPage() {
 
       <div className="mx-auto max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-[#6B7280]">
-          <Link href="/" className="transition-colors hover:text-[#B91C1C]">
+          <Link href="/" className="transition-colors hover:text-[#25A85D]">
             Home
           </Link>
           <span aria-hidden="true">/</span>
@@ -34,9 +34,9 @@ export default function ContactPage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <div className="rounded-xl border border-[#E7DCDC] bg-white p-6 sm:p-8 space-y-6">
+            <div className="rounded-xl border border-[#E7F0E7] bg-white p-6 sm:p-8 space-y-6">
               <div>
-                <p className="text-xs font-semibold text-[#B91C1C]">Speak With a Specialist</p>
+                <p className="text-xs font-semibold text-[#25A85D]">Speak With a Specialist</p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#111827]">
                   How would you like to reach us?
                 </h2>
@@ -47,9 +47,9 @@ export default function ContactPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex flex-col justify-between rounded-xl border border-[#E7DCDC] bg-[#FAF8F8] p-5 space-y-4">
+                <div className="flex flex-col justify-between rounded-xl border border-[#E7F0E7] bg-[#F7FBF7] p-5 space-y-4">
                   <div className="space-y-1.5">
-                    <p className="text-xs font-semibold text-[#B91C1C]">Primary Channel</p>
+                    <p className="text-xs font-semibold text-[#25A85D]">Primary Channel</p>
                     <h3 className="text-base font-bold text-[#111827]">WhatsApp Inquiry</h3>
                     <p className="text-xs leading-relaxed text-[#6B7280]">
                       Best for checking live stock, requesting prices, confirming warranty terms,
@@ -59,7 +59,7 @@ export default function ContactPage() {
                   <WhatsAppButton label="WhatsApp Us" size="md" variant="primary" fullWidth />
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-[#E7DCDC] bg-white p-5 space-y-4">
+                <div className="flex flex-col justify-between rounded-xl border border-[#E7F0E7] bg-white p-5 space-y-4">
                   <div className="space-y-1.5">
                     <p className="text-xs font-semibold text-[#6B7280]">Secondary Channel</p>
                     <h3 className="text-base font-bold text-[#111827]">Direct Phone Call</h3>
@@ -72,14 +72,14 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div className="border-t border-[#F1E8E8] pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B7280]">
+              <div className="border-t border-[#E8F1E8] pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B7280]">
                 <p>
                   Looking for a specific battery, switch, or accessory? Open any product page to
                   send its name, SKU, and link automatically via WhatsApp.
                 </p>
                 <Link
                   href="/products"
-                  className="font-semibold text-[#B91C1C] hover:text-[#991B1B] hover:underline whitespace-nowrap"
+                  className="font-semibold text-[#25A85D] hover:text-[#1B8247] hover:underline whitespace-nowrap"
                 >
                   Browse Catalogue →
                 </Link>

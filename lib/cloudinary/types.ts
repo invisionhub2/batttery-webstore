@@ -7,6 +7,7 @@ export interface CloudinaryUploadInput {
 
 export interface CloudinaryUploadResult {
   publicId: string;
+  assetId?: string;
   secureUrl: string;
   resourceType: string;
   format?: string;

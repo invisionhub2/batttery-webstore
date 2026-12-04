@@ -24,7 +24,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({ product, classNa
       {/* Clean unboxed metadata kicker */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B7280]">
         {product.category && (
-          <span className="font-semibold text-[#B91C1C]">
+          <span className="font-semibold text-[#25A85D]">
             {product.category.replace(/-/g, ' ')}
           </span>
         )}
@@ -60,7 +60,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({ product, classNa
       </h1>
 
       {/* Availability & Quotation Block */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E7DCDC] bg-[#F6F2F2] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E7F0E7] bg-[#F0F6F0] px-5 py-4">
         <div>
           <span className="block text-xs font-medium text-[#6B7280]">
             Availability &amp; Quotation
